@@ -1,5 +1,7 @@
 import KAGO_framework.Config;
 import KAGO_framework.control.MainController;
+import my_project.model.Client1;
+import my_project.model.Server1;
 
 public class MainProgram {
 
@@ -12,6 +14,16 @@ public class MainProgram {
      * befindet. Dort sollte deine Arbeit beginnen.
      */
     public static void main (String[] args){
+        Server1 server = new Server1(6666);
+        System.out.println(server.isOpen() + "is open");
+        Client1 client = new Client1("10.17.128.76", 6666);
+        System.out.println(client.isConnected() + "is Connected");
+
+
+
+
+
         MainController.startFramework();
+
     }
 }
