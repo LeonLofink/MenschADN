@@ -36,6 +36,7 @@ public class ProgramController {
      * was zu diesem Zeipunkt passieren muss.
      */
     public void startProgram() {
+
         // Erstelle ein Objekt der Klasse House und initialisiere damit die Referenz house1
         firstHouse = new House();
         // Teile dem ViewController-Objekt mit, dass das House-Objekt gezeichnet werden soll

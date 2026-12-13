@@ -2,6 +2,7 @@ package my_project.model;
 
 import KAGO_framework.model.GraphicalObject;
 import KAGO_framework.view.DrawTool;
+import my_project.Config;
 
 import java.awt.*;
 
@@ -14,6 +15,7 @@ public class House extends GraphicalObject {
      * Erzeugt ein neues Objekt der Klasse House
      */
     public House(){
+        setNewImage(Config.BACKGROUND_PATH);
         // Hier passiert momentan nichts - da muss auch anfangs nichts dran geändert werden.
     }
 
@@ -23,6 +25,9 @@ public class House extends GraphicalObject {
      */
     @Override
     public void draw(DrawTool drawTool) {
+
+
+
         drawTool.setCurrentColor(Color.DARK_GRAY);
         drawTool.drawFilledRectangle(150,300,100,80);
     }

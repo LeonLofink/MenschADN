@@ -23,6 +23,7 @@ public class MainProgram {
             );
 
             server.close();
+            //Warum Server.close ?
             return;
         }
 

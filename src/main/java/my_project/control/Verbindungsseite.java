@@ -1,4 +1,14 @@
-package my_project.view;
+package my_project.control;
+//Muss das my_project.view sein?
+//Muss das my_project.view sein?
+//Muss das my_project.view sein?
+//Muss das my_project.view sein?//Muss das my_project.view sein?
+//Muss das my_project.view sein?
+//Muss das my_project.view sein?
+//Muss das my_project.view sein?//Muss das my_project.view sein?
+//Muss das my_project.view sein?
+
+
 
 import javax.swing.JButton;
 import javax.swing.JPanel;
