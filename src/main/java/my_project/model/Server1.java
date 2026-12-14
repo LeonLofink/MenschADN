@@ -21,6 +21,8 @@ public class Server1 extends Server {
 
     @Override
     public void processMessage(String pClientIP, int pClientPort, String pMessage) {
+        my_project.model.ZugServer modul = zugServer;
+        if (modul != null && modul.empfangen(pClientIP, pClientPort, pMessage)) return;
         System.out.println("Message from " + pClientIP + ":" + pClientPort + ": " + pMessage);
 
     }
@@ -35,6 +37,8 @@ public class Server1 extends Server {
 
     @Override
     public void processClosingConnection(String pClientIP, int pClientPort) {
+        my_project.model.ZugServer modul = zugServer;
+        if (modul != null) modul.getrennt(pClientIP, pClientPort);
         System.out.println("Closing connection from " + pClientIP + ":" + pClientPort);
         for(int i = 0; i <= availablePlayers; i++) {
             if(player[i] != null && player[i].isPlayer(pClientIP, pClientPort)) {
@@ -45,6 +49,12 @@ public class Server1 extends Server {
                 availablePlayers--;
             }
         }
+    }
+    private volatile my_project.model.ZugServer zugServer;
+
+    public void setZugServer(my_project.model.ZugServer modul) {
+        zugServer = modul;
+        if (modul != null) modul.aktualisieren();
     }
 
 }
