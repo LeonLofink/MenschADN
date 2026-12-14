@@ -14,7 +14,6 @@ public class Server1 extends Server {
     public void processNewConnection(String pClientIP, int pClientPort) {
         System.out.println("New connection from " + pClientIP + ":" + pClientPort);
         if(availablePlayers < 4) {
-            //if(availablePlayers > 4) { ????????????????????
             player[availablePlayers] = new Spieler(pClientIP, pClientPort);
             availablePlayers++;
         }
@@ -37,9 +36,8 @@ public class Server1 extends Server {
     @Override
     public void processClosingConnection(String pClientIP, int pClientPort) {
         System.out.println("Closing connection from " + pClientIP + ":" + pClientPort);
-        for(int i = 0; i < player.length; i++) {
+        for(int i = 0; i <= availablePlayers; i++) {
             if(player[i] != null && player[i].isPlayer(pClientIP, pClientPort)) {
-                //Muss hier player[i] != null ???
                 player[i] = null;
                 for(int j = i; j < player.length-1; j++) {
                     player[j] = player[j + 1];

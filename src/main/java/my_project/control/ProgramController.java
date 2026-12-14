@@ -1,6 +1,7 @@
 package my_project.control;
 
 import KAGO_framework.control.ViewController;
+import my_project.Config;
 import my_project.model.House;
 
 /**
@@ -41,6 +42,7 @@ public class ProgramController {
         firstHouse = new House();
         // Teile dem ViewController-Objekt mit, dass das House-Objekt gezeichnet werden soll
         viewController.draw(firstHouse);
+
     }
 
     /**

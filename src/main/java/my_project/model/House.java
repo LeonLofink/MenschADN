@@ -16,21 +16,12 @@ public class House extends GraphicalObject {
      */
     public House(){
         setNewImage(Config.BACKGROUND_PATH);
+
+        x = 12.5;
+        y = 15;
         // Hier passiert momentan nichts - da muss auch anfangs nichts dran geändert werden.
     }
 
-
-    /**
-     * Diese Methode zeichnet den die optische Repräsentation eines House-Objekts. Wird vom Framework unaufhörlich automatisch mit jedem Frame aufgerufen.
-     */
-    @Override
-    public void draw(DrawTool drawTool) {
-
-
-
-        drawTool.setCurrentColor(Color.DARK_GRAY);
-        drawTool.drawFilledRectangle(150,300,100,80);
-    }
 
     /**
      * Wird mit jedem Frame vom Framework aufgerufen und dient zur Manipulation des Objekts im Verlauf

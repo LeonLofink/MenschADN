@@ -17,5 +17,5 @@ public class Config {
     // Weitere Optionen für das Projekt
     public final static boolean useSound = true;
 
-    public final static String BACKGROUND_PATH = "1000_F_40864271_LngEgsABQpyf4dWHjlv5HJE8KnIIpsY0.jpg";
+    public final static String BACKGROUND_PATH = "src/main/resources/graphic/original.png";
 }

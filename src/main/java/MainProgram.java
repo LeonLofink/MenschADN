@@ -8,7 +8,7 @@ public class MainProgram {
     public static void main(String[] args) {
 
         // Server starten:
-        // serverStarten();
+        serverStarten();
 
         // Client-Verbindungsfenster starten:
         clientStarten();
