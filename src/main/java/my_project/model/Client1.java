@@ -1,32 +1,42 @@
 package my_project.model;
 
 import KAGO_framework.model.abitur.netz.Client;
-
-import java.net.Socket;
+import my_project.view.ZugPanel;
+import javax.swing.SwingUtilities;
+import java.util.function.Consumer;
 
 public class Client1 extends Client {
-    int playerNumber;
- public  Client1(String pServerIP, int pServerPort) {
-     super(pServerIP, pServerPort);
- }
-    @Override
-    public void processMessage(String pMessage) {
-        my_project.view.ZugPanel panel = zugPanel;
-        if (panel != null && panel.empfangen(pMessage)) return;
+    private volatile ZugPanel zugPanel;
+    private volatile Consumer<String> netzMeldung;
+    private int playerNumber = -1;
+
+    public Client1(String ip, int port) {
+        super(ip, port);
     }
 
-    public void setPlayerNumber(int pPlayerNumber) {
-        playerNumber = pPlayerNumber;
+    public void beiNetzmeldung(Consumer<String> empfaenger) {
+        netzMeldung = empfaenger;
     }
 
-    private volatile my_project.view.ZugPanel zugPanel;
-
-    public my_project.view.ZugPanel getZugPanel() {
+    // Auf dem Swing-Thread aufrufen. Erst anmelden, sobald das Panel existiert.
+    public ZugPanel getZugPanel() {
         if (zugPanel == null) {
-            zugPanel = new my_project.view.ZugPanel(this::send);
+            zugPanel = new ZugPanel(this::send);
             zugPanel.standAnfordern();
         }
         return zugPanel;
     }
 
+    @Override
+    public void processMessage(String text) {
+        ZugPanel panel = zugPanel;
+        if (panel != null && panel.empfangen(text)) return;
+        Consumer<String> empfaenger = netzMeldung;
+        if (empfaenger != null && text.startsWith("NETZ|")) {
+            SwingUtilities.invokeLater(() -> empfaenger.accept(text));
+        }
+    }
+
+    public void setPlayerNumber(int nummer) { playerNumber = nummer; }
+    public int getPlayerNumber() { return playerNumber; }
 }

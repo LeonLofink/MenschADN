@@ -34,6 +34,9 @@ public final class ZugPanel extends JPanel {
         sperren();
     }
 
+    public int getEigeneBahn() { return eigeneBahn; }
+    public long getStand() { return stand; }
+
     public void standAnfordern() { senden.accept("ZUG|STATUS"); }
 
     private void sperren() {

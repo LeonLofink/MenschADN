@@ -1,45 +1,86 @@
 import my_project.control.UIController;
 import my_project.model.Server1;
-
-import javax.swing.SwingUtilities;
+import javax.swing.*;
+import java.net.*;
+import java.util.Enumeration;
+import java.util.StringJoiner;
 
 public class MainProgram {
+    private static final int PORT = 6666;
 
     public static void main(String[] args) {
-
-        // Server starten:
-        serverStarten();
-
-        // Client-Verbindungsfenster starten:
-        clientStarten();
-    }
-
-    private static void serverStarten() {
-        Server1 server = new Server1(6666);
-
-        if (!server.isOpen()) {
-            System.err.println(
-                    "Server konnte nicht starten. Ist Port 6666 bereits belegt?"
-            );
-
-            server.close();
-            //Warum Server.close ?
+        if (args.length > 0 && args[0].equalsIgnoreCase("server")) {
+            int anzahl = args.length > 1 ? Integer.parseInt(args[1]) : 2;
+            int port = args.length > 2 ? Integer.parseInt(args[2]) : PORT;
+            if (serverStarten(anzahl, port) == null) System.exit(1);
             return;
         }
-
-        System.out.println(
-                "Server wartet auf Verbindungen an Port 6666."
-        );
-
-        Runtime.getRuntime().addShutdownHook(
-                new Thread(server::close, "Server-beenden")
-        );
+        SwingUtilities.invokeLater(() -> {
+            String modus;
+            if (args.length > 0) {
+                modus = args[0];
+            } else {
+                int wahl = JOptionPane.showOptionDialog(null, "Wie möchtest du spielen?",
+                        "Netzwerkspiel", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                        null, new String[]{"Hosten und mitspielen", "Beitreten"}, "Hosten und mitspielen");
+                if (wahl < 0) return;
+                modus = wahl == 0 ? "host" : "client";
+            }
+            if (modus.equalsIgnoreCase("client")) {
+                new UIController().starten();
+                return;
+            }
+            if (!modus.equalsIgnoreCase("host")) {
+                JOptionPane.showMessageDialog(null, "Bitte host, client oder server angeben.");
+                return;
+            }
+            Integer anzahl = args.length > 1 ? Integer.valueOf(args[1])
+                    : (Integer) JOptionPane.showInputDialog(null, "Spieler insgesamt (dich mitgezählt)",
+                    "Runde hosten", JOptionPane.QUESTION_MESSAGE, null, new Integer[]{2, 3, 4}, 2);
+            if (anzahl == null) return;
+            int port = args.length > 2 ? Integer.parseInt(args[2]) : PORT;
+            String adressen = lokaleAdressen();
+            if (serverStarten(anzahl, port) == null) {
+                JOptionPane.showMessageDialog(null, "Serverstart fehlgeschlagen. Prüfe, ob Port "
+                        + port + " frei ist.", "Server", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            new UIController(adressen, port).starten();
+        });
     }
 
-    private static void clientStarten() {
-        SwingUtilities.invokeLater(() -> {
-            UIController uiController = new UIController();
-            uiController.starten();
-        });
+    private static Server1 serverStarten(int anzahl, int port) {
+        if (anzahl < 2 || anzahl > 4 || port < 1 || port > 65535) {
+            System.err.println("Bitte 2 bis 4 Spieler und einen gültigen Port eingeben.");
+            return null;
+        }
+        Server1 server = new Server1(port, anzahl);
+        if (!server.isOpen()) {
+            server.close();
+            System.err.println("Port " + port + " kann nicht geöffnet werden.");
+            return null;
+        }
+        Runtime.getRuntime().addShutdownHook(new Thread(server::close, "Server-beenden"));
+        System.out.println("Server bereit. Port " + port + " | Spieler " + anzahl + " | " + lokaleAdressen());
+        return server;
+    }
+
+    private static String lokaleAdressen() {
+        StringJoiner liste = new StringJoiner(", ");
+        try {
+            Enumeration<NetworkInterface> karten = NetworkInterface.getNetworkInterfaces();
+            while (karten != null && karten.hasMoreElements()) {
+                NetworkInterface karte = karten.nextElement();
+                if (karte.isLoopback() || !karte.isUp()) continue;
+                Enumeration<InetAddress> adressen = karte.getInetAddresses();
+                while (adressen.hasMoreElements()) {
+                    InetAddress ip = adressen.nextElement();
+                    if (ip instanceof Inet4Address && !ip.isLinkLocalAddress()) liste.add(ip.getHostAddress());
+                }
+            }
+        } catch (SocketException e) {
+            System.err.println(e.getMessage());
+        }
+        return liste.length() > 0 ? liste.toString() : "IPv4-Adresse mit ipconfig prüfen";
     }
 }

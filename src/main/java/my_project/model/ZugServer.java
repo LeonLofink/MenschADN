@@ -41,6 +41,8 @@ public final class ZugServer {
         logik = new ZugLogik(belegt, ersteBahn);
     }
 
+    public synchronized int getAmZug() { return logik.getAmZug(); }
+
     public boolean empfangen(String ip, int port, String text) {
         if (!text.startsWith("ZUG|")) return false;
         int bahn = findeBahn(ip, port);
