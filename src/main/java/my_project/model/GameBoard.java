@@ -9,19 +9,20 @@ import java.awt.*;
 /**
  * Repräsentiert ein Haus. Der Teil mit "extends" wird später erklärt und jetzt ignoriert - oder wurde schon erklärt.
  */
-public class House extends GraphicalObject {
+public class GameBoard extends GraphicalObject {
 
     /**
-     * Erzeugt ein neues Objekt der Klasse House
+     * Erzeugt ein neues Objekt der Klasse GameBoard
      */
-    public House(){
+    public GameBoard(){
         setNewImage(Config.BACKGROUND_PATH);
 
-        x = 12.5;
-        y = 15;
-        // Hier passiert momentan nichts - da muss auch anfangs nichts dran geändert werden.
     }
 
+    @Override
+    public void draw(DrawTool drawTool) {
+        drawTool.setCurrentColor(new Color(24, 52, 84));
+    }
 
     /**
      * Wird mit jedem Frame vom Framework aufgerufen und dient zur Manipulation des Objekts im Verlauf
@@ -30,7 +31,7 @@ public class House extends GraphicalObject {
      */
     @Override
     public void update(double dt){
-        // Hier passiert momentan nichts - da muss auch anfangs nichts dran geändert werden.
+
     }
 
 }
