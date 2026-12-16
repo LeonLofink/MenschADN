@@ -6,7 +6,7 @@ import java.util.function.IntConsumer;
 import javax.swing.*;
 
 /** Nur die Auswahl. Erst nach der letzten Entscheidung startet eine Partie. */
-public final class StartMenue extends JPanel {
+public  class StartMenue extends JPanel {
     private final IntConsumer lokal;
     private final IntConsumer hosten;
     private final Runnable beitreten;

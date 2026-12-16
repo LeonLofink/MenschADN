@@ -5,7 +5,7 @@ import my_project.zug.ZugLogik;
 import java.util.function.BiPredicate;
 
 /** Verarbeitet nur ZUG-Nachrichten. Die Spielleitung liefert die bereits belegten Bahnen. */
-public final class ZugServer {
+public  class ZugServer {
     private final Server server;
     private final Spieler[] spieler;
     private final ZugPartie partie;

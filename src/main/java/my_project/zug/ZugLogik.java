@@ -2,8 +2,8 @@ package my_project.zug;
 
 import java.util.function.IntSupplier;
 
-/** Ein Exemplar pro Partie auf dem Server. Bahnen und Figuren werden ab 0 gezählt. */
-public final class ZugLogik {
+
+public  class ZugLogik {
     private final FeldGraph graph = new FeldGraph();
     private final int[][] feld = new int[4][4];
     private final boolean[] besetzt;

@@ -6,7 +6,7 @@ import KAGO_framework.model.abitur.datenstrukturen.List;
 import KAGO_framework.model.abitur.datenstrukturen.Vertex;
 
 /** Die Nummern beschreiben Felder auf dem Brett, keine Pixelpositionen. */
-public final class FeldGraph {
+public  class FeldGraph {
     private final Graph graph = new Graph();
     private final Vertex[] felder = new Vertex[72];
 

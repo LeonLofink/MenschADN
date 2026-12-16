@@ -6,7 +6,7 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 /** Das vorhandene Brettbild und die synchronisierten Positionen im selben Fenster. */
-public final class NetzAnsicht extends JPanel {
+public  class NetzAnsicht extends JPanel {
     private final ZugPanel panel;
     private final JLabel eigeneBahn = new JLabel();
     private final DefaultTableModel stand = new DefaultTableModel(

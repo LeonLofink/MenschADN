@@ -7,7 +7,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /** Nur der Würfel und die Auswahl der eigenen Figuren. Das Brett bleibt separat. */
-public final class ZugPanel extends JPanel {
+public  class ZugPanel extends JPanel {
     private final Consumer<String> senden;
     private final boolean lokal;
     private final JLabel hinweis = new JLabel("Warte auf den Zugstand …");

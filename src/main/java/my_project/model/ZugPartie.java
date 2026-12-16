@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiPredicate;
 
 /** Gemeinsame Zugverarbeitung. Aufgerufen vom Server oder direkt vom lokalen Fenster. */
-public final class ZugPartie {
+public  class ZugPartie {
     private static final AtomicLong nummern = new AtomicLong();
     private final ZugLogik logik;
     private final BiPredicate<Integer, ZugLogik> nachBewegung;

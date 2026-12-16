@@ -2,7 +2,7 @@ package my_project.zug;
 
 import java.util.Random;
 
-public final class Wuerfel {
+public  class Wuerfel {
     private final Random zufall = new Random();
 
     public int wuerfeln() {
