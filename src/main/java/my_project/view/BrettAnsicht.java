@@ -166,14 +166,7 @@ public class BrettAnsicht extends JPanel {
                 kreis(g, FeldGraph.ziel(b, f), 28);
             }
         }
-        // Ein besetztes Lauffeld übernimmt die Farbe seiner Figur.
-        for (int b = 0; b < 4; b++) {
-            g.setColor(farben[b]);
-            for (int f = 0; f < 4; f++) {
-                int feld = zug.getFeld(b, f);
-                if (feld >= 0 && feld < 40) kreis(g, feld, 36);
-            }
-        }
+        // Normale Lauffelder bleiben unabhängig von der Figurenposition weiß.
     }
 
     private void kreis(Graphics2D g, int feld, int radius) {

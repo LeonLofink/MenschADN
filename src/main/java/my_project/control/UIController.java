@@ -4,6 +4,7 @@ import my_project.model.Client1;
 import my_project.model.ZugPartie;
 import my_project.view.VerbindungsFenster;
 import my_project.view.ZugPanel;
+import my_project.view.FarbAuswahl;
 import my_project.view.NetzAnsicht;
 import javax.swing.*;
 import java.awt.*;
@@ -18,6 +19,11 @@ public class UIController {
     private boolean verbindet;
     private Timer pruefung;
     private JLabel wartestand;
+    private FarbAuswahl farbAuswahl;
+    private boolean farbeGesendet;
+    private boolean farbeBestaetigt;
+    private boolean serverAntwort;
+    private boolean farbenEmpfangen;
 
     public UIController() { this(null, 6666); }
 
@@ -30,16 +36,60 @@ public class UIController {
 
     /** Ein gemeinsames Fenster ohne Client, Server oder Verbindungsdialog. */
     public static void lokalStarten(int anzahl) {
-        ZugPartie partie = ZugPartie.lokal(anzahl);
-        ZugPanel panel = ZugPanel.lokal(partie::lokalAusfuehren);
-        NetzAnsicht spiel = new NetzAnsicht(panel);
-        panel.beiAenderung(spiel::aktualisieren);
-        panel.standAnfordern();
-
-        JFrame fenster = new JFrame("Lokales Spiel · " + anzahl + " Spieler");
+        JFrame fenster = new JFrame("Farbauswahl · Lokales Spiel");
         fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        spielAnzeigen(fenster, spiel);
+        lokalFarbeWaehlen(fenster, anzahl, 0, new Color[4]);
         fenster.setVisible(true);
+    }
+
+    private static void lokalFarbeWaehlen(JFrame fenster, int anzahl, int nummer, Color[] farben) {
+        if (nummer == anzahl) {
+            ZugPartie partie = ZugPartie.lokal(anzahl);
+            ZugPanel panel = ZugPanel.lokal(partie::lokalAusfuehren);
+            NetzAnsicht spiel = new NetzAnsicht(panel);
+            for (int b = 0; b < 4; b++) {
+                if (farben[b] != null) spiel.setSpielerfarbe(b, farben[b]);
+            }
+            panel.beiAenderung(spiel::aktualisieren);
+            panel.standAnfordern();
+            fenster.setTitle("Lokales Spiel · " + anzahl + " Spieler");
+            spielAnzeigen(fenster, spiel);
+            return;
+        }
+        // Bei zwei Spielern liegen die Bahnen 0 und 2 einander gegenüber.
+        int bahn = anzahl == 2 ? nummer * 2 : nummer;
+        FarbAuswahl auswahl = new FarbAuswahl();
+        auswahl.setBestaetigungsAktion(farbe -> {
+            for (Color vergeben : farben) {
+                if (farbe.equals(vergeben)) {
+                    auswahl.zeigeFehler("Diese Farbe ist bereits vergeben.");
+                    return;
+                }
+            }
+            farben[bahn] = farbe;
+            lokalFarbeWaehlen(fenster, anzahl, nummer + 1, farben);
+        });
+        farbseiteAnzeigen(fenster, auswahl, "Spieler " + (nummer + 1) + " von " + anzahl, null);
+    }
+
+    // Die vorhandene GUI Form bleibt unverändert. Nur der äußere Rahmen wird ergänzt.
+    private static void farbseiteAnzeigen(JFrame fenster, FarbAuswahl auswahl, String titel,
+                                         Runnable verlassen) {
+        JPanel seite = new JPanel(new BorderLayout(0, 8));
+        seite.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        seite.add(new JLabel(titel, SwingConstants.CENTER), BorderLayout.NORTH);
+        seite.add(auswahl.getPanel(), BorderLayout.CENTER);
+        if (verlassen != null) {
+            JButton abbrechen = new JButton("Verbindung trennen");
+            abbrechen.addActionListener(e -> verlassen.run());
+            seite.add(abbrechen, BorderLayout.SOUTH);
+        }
+        fenster.setTitle("Farbauswahl · " + titel);
+        fenster.setContentPane(seite);
+        fenster.pack();
+        fenster.setLocationRelativeTo(null);
+        fenster.revalidate();
+        fenster.repaint();
     }
 
     private static void spielAnzeigen(JFrame fenster, NetzAnsicht spiel) {
@@ -121,6 +171,11 @@ public class UIController {
 
     protected void spielStarten() {
         Client1 aktiv = client;
+        farbAuswahl = null;
+        farbeGesendet = false;
+        farbeBestaetigt = false;
+        serverAntwort = false;
+        farbenEmpfangen = false;
         JPanel warten = new JPanel(new GridLayout(0, 1, 0, 8));
         warten.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
         wartestand = new JLabel("Warte auf Antwort des Servers …");
@@ -140,22 +195,66 @@ public class UIController {
         fenster.revalidate();
         fenster.repaint();
 
+        // Farben und Zugstand treffen über dieselbe TCP-Verbindung ein.
+        // Die Netzmeldungen und ZugPanel-Antworten werden auf dem Swing-Thread verarbeitet.
+        final NetzAnsicht[] ansicht = new NetzAnsicht[1];
         aktiv.beiNetzmeldung(text -> {
             if (aktiv != client) return;
-            if (text.equals("NETZ:VOLL")) {
+            serverAntwort = true;
+            if (text.equals("NETZ|VOLL")) {
                 zurueck("Alle Plätze sind belegt. Die Runde läuft bereits.");
             } else if (text.equals("NETZ:ABBRUCH")) {
                 zurueck("Ein Spieler hat die Verbindung getrennt. Bitte alle neu verbinden.");
-            } else if (text.startsWith("NETZ:WARTEN:")) {
-                String[] werte = text.split("[:]");
-                if (werte.length == 4) wartestand.setText("Verbunden · " + werte[2] + " von "
-                        + werte[3] + " Spielern. Warte auf Mitspieler …");
+            } else if (text.equals("NETZ|FARBE?")) {
+                if (farbAuswahl != null || farbeBestaetigt) return;
+                farbAuswahl = new FarbAuswahl();
+                farbAuswahl.setBestaetigungsAktion(farbe -> {
+                    if (aktiv != client || farbeGesendet || farbeBestaetigt) return;
+                    farbeGesendet = true;
+                    farbAuswahl.zeigeFehler("Warte auf Bestätigung des Servers …");
+                    aktiv.send("NETZ|FARBE|" + farbAuswahl.getHexFarbe());
+                });
+                farbseiteAnzeigen(fenster, farbAuswahl, "Wähle deine Spielerfarbe", () -> zurueck(null));
+            } else if (text.startsWith("NETZ|FARBFEHLER|")) {
+                farbeGesendet = false;
+                if (farbAuswahl != null && !farbeBestaetigt) {
+                    farbAuswahl.zeigeFehler(text.substring("NETZ|FARBFEHLER|".length()));
+                }
+            } else if (text.startsWith("NETZ|FARBE_OK|")) {
+                if (farbeBestaetigt) return;
+                farbeBestaetigt = true;
+                fenster.setTitle(hostAdressen == null ? "Warteraum" : "Warteraum · Host");
+                wartestand.setText("Farbe bestätigt · warte auf Mitspieler …");
+                fenster.setContentPane(warten);
+                fenster.setSize(480, 240);
+                fenster.setLocationRelativeTo(null);
+                fenster.revalidate();
+                fenster.repaint();
+            } else if (text.startsWith("NETZ|WARTEN|")) {
+                String[] werte = text.split("[|]");
+                if (werte.length == 5) wartestand.setText("Verbunden: " + werte[2] + "/"
+                        + werte[3] + " · Farben gewählt: " + werte[4] + "/" + werte[3]);
+            } else if (text.startsWith("NETZ|FARBEN|")) {
+                String[] werte = text.split("[|]", -1);
+                if (werte.length != 6 || ansicht[0] == null) return;
+                Color[] farben = new Color[4];
+                for (int b = 0; b < 4; b++) {
+                    String hex = werte[b + 2];
+                    if (hex.equals("-")) continue;
+                    if (!hex.matches("#[0-9a-fA-F]{6}")) return;
+                    farben[b] = Color.decode(hex);
+                }
+                for (int b = 0; b < 4; b++) {
+                    if (farben[b] != null) ansicht[0].setSpielerfarbe(b, farben[b]);
+                }
+                farbenEmpfangen = true;
             }
         });
         ZugPanel panel = aktiv.getZugPanel();
         NetzAnsicht spiel = new NetzAnsicht(panel);
+        ansicht[0] = spiel;
         panel.beiAenderung(() -> {
-            if (aktiv != client) return;
+            if (aktiv != client || panel.getStand() < 0 || !farbenEmpfangen) return;
             aktiv.setPlayerNumber(panel.getEigeneBahn());
             spiel.aktualisieren();
             if (fenster.getContentPane() == spiel) return;
@@ -169,7 +268,7 @@ public class UIController {
             if (aktiv != client) return;
             if (!aktiv.isConnected()) {
                 zurueck("Verbindung zum Server getrennt.");
-            } else if (panel.getStand() < 0 && wartestand.getText().startsWith("Warte auf Antwort")
+            } else if (!serverAntwort
                     && System.nanoTime() - anfang > 10000000000L) {
                 zurueck("Keine Antwort. Nutzt auf allen PCs dieselbe Version.");
             }

@@ -40,36 +40,100 @@ public class Server1 extends Server {
     @Override
     public synchronized void processMessage(String ip, int port, String text) {
         if (beendet) return;
-        if (anzahl > 0 && finde(ip, port) == -1) {
-            if (!text.equals("ZUG:STATUS")) return;
-            if (zugServer != null || availablePlayers >= anzahl) {
-                send(ip, port, "NETZ:VOLL");
-                closeConnection(ip, port);
-                return;
-            }
-            player[availablePlayers++] = new Spieler(ip, port);
-            System.out.println("Verbunden: " + availablePlayers + " von " + anzahl);
-            if (availablePlayers == anzahl) {
-                // Vorläufige Zuordnung für den LAN-Betrieb. Bei zwei Spielern gegenüber.
-                Spieler[] bahnen = player.clone();
-                if (anzahl == 2) {
-                    bahnen[2] = bahnen[1];
-                    bahnen[1] = null;
+        if (anzahl > 0) {
+            int platz = finde(ip, port);
+            if (platz == -1) {
+                if (!text.equals("ZUG|STATUS")) return;
+                if (zugServer != null || availablePlayers >= anzahl) {
+                    send(ip, port, "NETZ|VOLL");
+                    closeConnection(ip, port);
+                    return;
                 }
-                setZugServer(new ZugServer(this, bahnen, 0));
+                player[availablePlayers++] = new Spieler(ip, port);
+                send(ip, port, "NETZ|FARBE?");
+                wartestand();
                 return;
             }
+            if (text.startsWith("NETZ|FARBE|")) {
+                farbeWaehlen(platz, text.substring("NETZ|FARBE|".length()));
+                return;
+            }
+            if (zugServer == null) {
+                if (text.equals("ZUG|STATUS") && player[platz].getFarbeHex() == null) {
+                    send(ip, port, "NETZ|FARBE?");
+                }
+                wartestand();
+                return;
+            }
+            if (text.equals("ZUG|STATUS")) farbenSenden(ip, port, bahnen());
         }
         if (zugServer != null && zugServer.empfangen(ip, port, text)) {
             currentPlayer = zugServer.getAmZug();
             return;
         }
-        if (anzahl > 0 && text.startsWith("ZUG:")) wartestand();
+        if (anzahl > 0 && text.startsWith("ZUG|")) wartestand();
+    }
+
+    private void farbeWaehlen(int platz, String hex) {
+        Spieler person = player[platz];
+        String ip = person.getIP();
+        int port = person.port;
+        if (!hex.matches("#[0-9a-fA-F]{6}")) {
+            send(ip, port, "NETZ|FARBFEHLER|Ungültiger HEX-Code.");
+            return;
+        }
+        hex = hex.toUpperCase(java.util.Locale.ROOT);
+        if (person.getFarbeHex() != null) {
+            // Eine Bestätigung ist endgültig; wiederholte Anfragen sind unschädlich.
+            send(ip, port, "NETZ|FARBE_OK|" + person.getFarbeHex());
+            return;
+        }
+        for (int i = 0; i < availablePlayers; i++) {
+            if (hex.equals(player[i].getFarbeHex())) {
+                send(ip, port, "NETZ|FARBFEHLER|Diese Farbe ist bereits vergeben.");
+                return;
+            }
+        }
+        person.setFarbeHex(hex);
+        send(ip, port, "NETZ|FARBE_OK|" + hex);
+        wartestand();
+        if (availablePlayers == anzahl && farbBereiteSpieler() == anzahl) {
+            Spieler[] bahnen = bahnen();
+            // Farben müssen vor dem ersten Zugstand bei jedem Client eintreffen.
+            for (Spieler s : bahnen) {
+                if (s != null) farbenSenden(s.getIP(), s.port, bahnen);
+            }
+            setZugServer(new ZugServer(this, bahnen, 0));
+        }
+    }
+
+    private Spieler[] bahnen() {
+        Spieler[] bahnen = player.clone();
+        if (anzahl == 2) {
+            bahnen[2] = bahnen[1];
+            bahnen[1] = null;
+        }
+        return bahnen;
+    }
+
+    private void farbenSenden(String ip, int port, Spieler[] bahnen) {
+        String text = "NETZ|FARBEN";
+        for (Spieler s : bahnen) text += "|" + (s == null ? "-" : s.getFarbeHex());
+        send(ip, port, text);
+    }
+
+    private int farbBereiteSpieler() {
+        int fertig = 0;
+        for (int i = 0; i < availablePlayers; i++) {
+            if (player[i].getFarbeHex() != null) fertig++;
+        }
+        return fertig;
     }
 
     private void wartestand() {
         for (int i = 0; i < availablePlayers; i++) {
-            send(player[i].getIP(), player[i].port, "NETZ:WARTEN:" + availablePlayers + ":" + anzahl);
+            send(player[i].getIP(), player[i].port, "NETZ|WARTEN|" + availablePlayers
+                    + "|" + anzahl + "|" + farbBereiteSpieler());
         }
     }
 
