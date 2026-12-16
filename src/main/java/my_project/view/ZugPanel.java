@@ -1,6 +1,7 @@
 package my_project.view;
 
 import javax.swing.*;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -14,16 +15,21 @@ import java.util.function.Function;
 public class ZugPanel extends JPanel {
     private Consumer<String> senden;
     private boolean lokal;
-    private JLabel hinweis = new JLabel("Warte auf den Zugstand …");
-    private JLabel wurf = new JLabel("Noch kein Wurf");
-    private JButton wuerfel = new JButton("Würfeln");
-    private JButton[] figuren = new JButton[4];
+    private JButton[] figuren;
     private int[] positionen = new int[16];
     private long stand = -1;
     private int eigeneBahn = -1;
     private int augenzahl;
     private Runnable beiAenderung = () -> {};
     private int gewinner = -1;
+    private JPanel panel1;
+    private JButton wuerfelButton;
+    private JButton figur1Button;
+    private JButton figur2Button;
+    private JButton figur3Button;
+    private JButton figur4Button;
+    private JLabel hinweisLabel;
+    private JLabel wurfLabel;
 
     // Online schickt der Client die Anfrage. Die Antwort kommt später über empfangen().
     public ZugPanel(Consumer<String> senden) {
@@ -62,24 +68,41 @@ public class ZugPanel extends JPanel {
         for (int i = 0; i < positionen.length; i++) {
             positionen[i] = -1;
         }
-        setLayout(new GridLayout(0, 1, 0, 5));
-        add(hinweis);
-        wurf.setIconTextGap(12);
-        add(wurf);
-        add(wuerfel);
-        wuerfel.addActionListener(e -> anfragen("ZUG:W:" + stand));
-        for (int figur = 0; figur < 4; figur++) {
-            figuren[figur] = figurButton(figur);
-            add(figuren[figur]);
+        if (panel1 == null) formOhneCompiler();
+        setLayout(new BorderLayout());
+        add(panel1, BorderLayout.CENTER);
+        wurfLabel.setIconTextGap(12);
+        wuerfelButton.addActionListener(e -> anfragen("ZUG:W:" + stand));
+
+        // Die Reihenfolge im Array entspricht den Figurennummern des Servers.
+        figuren = new JButton[]{figur1Button, figur2Button, figur3Button, figur4Button};
+        for (int i = 0; i < figuren.length; i++) {
+            final int nummer = i;
+            figuren[i].addActionListener(e -> anfragen("ZUG:F:" + stand + ":" + nummer));
         }
         sperren();
     }
 
-    private JButton figurButton(int nummer) {
-        JButton button = new JButton("Figur " + (nummer + 1));
-        button.addActionListener(e -> anfragen("ZUG:F:" + stand + ":" + nummer));
-        return button;
+    // Nur für Builds ohne IntelliJs Form-Compiler.
+    private void formOhneCompiler() {
+        panel1 = new JPanel(new GridLayout(7, 1, 0, 5));
+        hinweisLabel = new JLabel("Warte auf den Zugstand …");
+        wurfLabel = new JLabel("Noch kein Wurf");
+        wuerfelButton = new JButton("Würfeln");
+        figur1Button = new JButton("Figur 1");
+        figur2Button = new JButton("Figur 2");
+        figur3Button = new JButton("Figur 3");
+        figur4Button = new JButton("Figur 4");
+        panel1.add(hinweisLabel);
+        panel1.add(wurfLabel);
+        panel1.add(wuerfelButton);
+        panel1.add(figur1Button);
+        panel1.add(figur2Button);
+        panel1.add(figur3Button);
+        panel1.add(figur4Button);
     }
+
+    public int getGewinner() { return gewinner; }
 
     public int getEigeneBahn() { return eigeneBahn; }
     public long getStand() { return stand; }
@@ -87,7 +110,7 @@ public class ZugPanel extends JPanel {
     public void standAnfordern() { senden.accept("ZUG:STATUS"); }
 
     private void sperren() {
-        wuerfel.setEnabled(false);
+        wuerfelButton.setEnabled(false);
         for (JButton figur : figuren) {
             figur.setEnabled(false);
         }
@@ -150,6 +173,7 @@ public class ZugPanel extends JPanel {
             String aktionen = daten[8];
             int neuerGewinner = Integer.parseInt(daten[10]);
 
+            if (neuerGewinner < -1 || neuerGewinner > 3) return;
             if (neuerStand < stand || bahn < 0 || bahn > 3) {
                 return;
             }
@@ -163,6 +187,10 @@ public class ZugPanel extends JPanel {
             stand = neuerStand;
             gewinner = neuerGewinner;
             eigeneBahn = bahn;
+            // Die Zuglogik kann beim letzten Zug schon zum nächsten Spieler wechseln.
+            if (lokal && gewinner != -1) {
+                eigeneBahn = gewinner;
+            }
             augenzahl = augen;
             buttonsAktualisieren(dran, aktionen);
             hinweisAnzeigen(dran, versuch, augen);
@@ -191,8 +219,8 @@ public class ZugPanel extends JPanel {
     }
 
     private void buttonsAktualisieren(int dran, String aktionen) {
-        boolean meinZug = dran == eigeneBahn;
-        wuerfel.setEnabled(meinZug && aktionen.equals("W"));
+        boolean meinZug = gewinner == -1 && dran == eigeneBahn;
+        wuerfelButton.setEnabled(meinZug && aktionen.equals("W"));
         for (int figur = 0; figur < 4; figur++) {
             boolean erlaubt = aktionen.contains(String.valueOf(figur));
             figuren[figur].setEnabled(meinZug && erlaubt);
@@ -202,20 +230,22 @@ public class ZugPanel extends JPanel {
     }
 
     private void hinweisAnzeigen(int dran, int versuch, int augen) {
-        if (dran == -1) {
-            hinweis.setText("Keine weiteren Züge freigegeben");
+        if (gewinner != -1) {
+            hinweisLabel.setText("Alle vier Figuren sind im Ziel.");
+        } else if (dran == -1) {
+            hinweisLabel.setText("Keine weiteren Züge freigegeben");
         } else if (dran != eigeneBahn) {
-            hinweis.setText("Bahn " + (dran + 1) + " ist am Zug");
-        } else if (!wuerfel.isEnabled()) {
-            hinweis.setText("Wähle eine Figur");
+            hinweisLabel.setText("Bahn " + (dran + 1) + " ist am Zug");
+        } else if (!wuerfelButton.isEnabled()) {
+            hinweisLabel.setText("Wähle eine Figur");
         } else if (versuch > 0) {
-            hinweis.setText("Noch einmal würfeln · Versuch " + (versuch + 1) + " von 3");
+            hinweisLabel.setText("Noch einmal würfeln · Versuch " + (versuch + 1) + " von 3");
         } else if (augen == 6) {
-            hinweis.setText("Du darfst noch einmal würfeln.");
+            hinweisLabel.setText("Du darfst noch einmal würfeln.");
         } else if (lokal) {
-            hinweis.setText("Bitte würfeln");
+            hinweisLabel.setText("Bitte würfeln");
         } else {
-            hinweis.setText("Du bist am Zug");
+            hinweisLabel.setText("Du bist am Zug");
         }
     }
 
@@ -223,8 +253,8 @@ public class ZugPanel extends JPanel {
     // im Spielstand, zählt aber nicht mehr als neuer Wurf.
     private void wurfAnzeigen(int zuletzt, int augen, boolean aktuell) {
         if (zuletzt == -1 || augen == 0) {
-            wurf.setIcon(null);
-            wurf.setText("Noch kein Wurf");
+            wurfLabel.setIcon(null);
+            wurfLabel.setText("Noch kein Wurf");
             return;
         }
 
@@ -234,15 +264,15 @@ public class ZugPanel extends JPanel {
         }
 
         if (aktuell) {
-            wurf.setForeground(new Color(18, 68, 130));
-            wurf.setFont(hinweis.getFont().deriveFont(Font.BOLD, 18f));
-            wurf.setText(name + " hat eine " + augen + " gewürfelt");
+            wurfLabel.setForeground(new Color(18, 68, 130));
+            wurfLabel.setFont(hinweisLabel.getFont().deriveFont(Font.BOLD, 18f));
+            wurfLabel.setText(name + " hat eine " + augen + " gewürfelt");
         } else {
-            wurf.setForeground(new Color(82, 91, 104));
-            wurf.setFont(hinweis.getFont().deriveFont(Font.PLAIN, 15f));
-            wurf.setText("Letzter Wurf von " + name + " · " + augen);
+            wurfLabel.setForeground(new Color(82, 91, 104));
+            wurfLabel.setFont(hinweisLabel.getFont().deriveFont(Font.PLAIN, 15f));
+            wurfLabel.setText("Letzter Wurf von " + name + " · " + augen);
         }
-        wurf.setIcon(wuerfelBild(augen, wurf.getForeground()));
+        wurfLabel.setIcon(wuerfelBild(augen, wurfLabel.getForeground()));
     }
 
     // Die Punkte entstehen direkt in Java. Dafür braucht ihr keine Bilddateien.

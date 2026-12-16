@@ -1,7 +1,7 @@
 import KAGO_framework.control.MainController;
 import my_project.control.UIController;
 import my_project.model.Server1;
-import my_project.view.StartMenue;
+import my_project.view.StartMenu;
 import javax.swing.*;
 import java.net.*;
 import java.util.Enumeration;
@@ -18,7 +18,7 @@ public class MainProgram {
     private static void menue() {
         JFrame fenster = new JFrame("Mensch ärgere dich nicht");
         fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        fenster.setContentPane(new StartMenue(
+        fenster.setContentPane(new StartMenu(
                 anzahl -> {
                     UIController.lokalStarten(anzahl);
                     fenster.dispose();

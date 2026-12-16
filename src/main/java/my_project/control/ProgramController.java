@@ -3,7 +3,7 @@ package my_project.control;
 import KAGO_framework.control.ViewController;
 import my_project.model.GameBoard;
 import my_project.model.Server1;
-import my_project.view.StartMenue;
+import my_project.view.StartMenu;
 
 import javax.swing.*;
 import java.net.Inet4Address;
@@ -61,7 +61,7 @@ public class ProgramController {
     private void menue() {
         JFrame fenster = new JFrame("Mensch ärgere dich nicht");
         fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        fenster.setContentPane(new StartMenue(
+        fenster.setContentPane(new StartMenu(
                 anzahl -> {
                     UIController.lokalStarten(anzahl);
                     fenster.dispose();

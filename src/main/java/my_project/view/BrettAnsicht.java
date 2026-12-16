@@ -29,7 +29,7 @@ public class BrettAnsicht extends JPanel {
 
     public BrettAnsicht(ZugPanel zug) {
         this.zug = zug;
-        brett = new ImageIcon(BrettAnsicht.class.getResource("/graphic/original.png")).getImage();
+        brett = new ImageIcon(BrettAnsicht.class.getResource("/graphic/Original.png")).getImage();
         setPreferredSize(new Dimension(650, 650));
         for (int b = 0; b < 4; b++) figurenBilder[b] = figur.einfaerben(farben[b]);
         MouseAdapter maus = new MouseAdapter() {
