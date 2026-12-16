@@ -21,6 +21,7 @@ public class ZugPanel extends JPanel {
     private int[] positionen = new int[16];
     private long stand = -1;
     private int eigeneBahn = -1;
+    private int augenzahl;
     private Runnable beiAenderung = () -> {};
 
     // Online schickt der Client die Anfrage. Die Antwort kommt später über empfangen().
@@ -93,6 +94,7 @@ public class ZugPanel extends JPanel {
 
     private void anfragen(String befehl) {
         sperren();
+        beiAenderung.run(); // Aura und Vorschau sofort entfernen.
         senden.accept(befehl);
     }
 
@@ -103,6 +105,13 @@ public class ZugPanel extends JPanel {
         }
         figuren[figur].doClick(0);
         return true;
+    }
+
+    public int getAugenzahl() { return augenzahl; }
+
+    public boolean istFigurBewegbar(int bahn, int figur) {
+        return bahn == eigeneBahn && figur >= 0 && figur < 4
+                && figuren[figur].isEnabled();
     }
 
     public int getFeld(int bahn, int figur) {
@@ -151,6 +160,7 @@ public class ZugPanel extends JPanel {
 
             stand = neuerStand;
             eigeneBahn = bahn;
+            augenzahl = augen;
             buttonsAktualisieren(dran, aktionen);
             hinweisAnzeigen(dran, versuch, augen);
             wurfAnzeigen(zuletzt, augen, dran == zuletzt && versuch > 0);

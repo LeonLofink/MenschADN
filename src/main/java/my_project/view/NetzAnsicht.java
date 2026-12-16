@@ -1,13 +1,13 @@
 package my_project.view;
 
 import java.awt.*;
-import java.net.URL;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 /** Das vorhandene Brettbild und die synchronisierten Positionen im selben Fenster. */
 public  class NetzAnsicht extends JPanel {
     private final ZugPanel panel;
+    private final BrettAnsicht brett;
     private final JLabel eigeneBahn = new JLabel();
     private final DefaultTableModel stand = new DefaultTableModel(
             new String[]{"Bahn", "Figur 1", "Figur 2", "Figur 3", "Figur 4"}, 0) {
@@ -35,28 +35,18 @@ public  class NetzAnsicht extends JPanel {
         JScrollPane liste = new JScrollPane(tabelle);
         liste.setBorder(BorderFactory.createTitledBorder("Positionen aller Spieler"));
         spalte.add(liste, BorderLayout.SOUTH);
-        URL bild = NetzAnsicht.class.getResource("/graphic/Original.png");
-        if (bild == null) {
-            add(spalte, BorderLayout.CENTER);
-            return;
-        }
-        Image vorlage = new ImageIcon(bild).getImage();
-        add(new JPanel() {
-            @Override protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                int seite = Math.min(getWidth(), getHeight());
-                Graphics2D grafik = (Graphics2D) g.create();
-                grafik.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                        RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                grafik.drawImage(vorlage, (getWidth()-seite)/2, (getHeight()-seite)/2,
-                        seite, seite, this);
-                grafik.dispose();
-            }
-        }, BorderLayout.CENTER);
+        brett = new BrettAnsicht(panel);
+        add(brett, BorderLayout.CENTER);
         add(spalte, BorderLayout.EAST);
     }
 
+    // Schnittstelle für die spätere lokale und Netzwerk-Farbauswahl.
+    public void setSpielerfarbe(int bahn, Color farbe) {
+        brett.setSpielerfarbe(bahn, farbe);
+    }
+
     public void aktualisieren() {
+        brett.repaint();
         int ich = panel.getEigeneBahn();
         eigeneBahn.setText(panel.istLokal() ? "Spieler " + panel.spielerNummer(ich) + " ist am Zug"
                 : "Deine Bahn · " + (ich + 1));

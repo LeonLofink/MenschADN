@@ -65,8 +65,32 @@ public class ZugLogik {
         if (!auswahlOffen || bahn != amZug || figur < 0 || figur > 3) {
             return false;
         }
+        if (zielfeld(figur, letzterWurf) == -1) {
+            return false;
+        }
+        if (!hatFigurImHaus()) {
+            return true;
+        }
 
-        return zielfeld(figur, letzterWurf) != -1;
+        int start = FeldGraph.start(bahn);
+        // Bei einer Sechs darf eine Figur auch auf einen eigenen Stapel heraus.
+        if (letzterWurf == 6) {
+            if (feld[bahn][figur] >= 56) {
+                return true;
+            }
+            // Bei freiem Start gilt weiterhin die Pflicht zum Heraussetzen.
+            if (eigeneFigur(start) == -1) {
+                return false;
+            }
+        }
+        // Sind mehrere eigene Figuren am Start, darf jede davon den Start
+        // freimachen. Bei einer Sechs ist alternativ Heraussetzen erlaubt.
+        for (int f = 0; f < 4; f++) {
+            if (feld[bahn][f] == start && zielfeld(f, letzterWurf) != -1) {
+                return feld[bahn][figur] == start;
+            }
+        }
+        return true;
     }
 
     public boolean bewegen(int bahn, int figur) {
@@ -101,12 +125,10 @@ public class ZugLogik {
             if (position == -1) {
                 return -1;
             }
-            // Auf der Laufbahn darf man eigene Figuren überspringen.
-            // In der Zielreihe muss auch jedes Zwischenfeld frei sein.
-            if (i == schritte || position >= 40) {
-                if (eigeneFigur(position) != -1) {
-                    return -1;
-                }
+            // Auf der Laufbahn dürfen eigene Figuren ein Feld teilen.
+            // In der Zielreihe bleiben Zwischen- und Landefelder einzeln belegt.
+            if (position >= 40 && eigeneFigur(position) != -1) {
+                return -1;
             }
         }
         return position;
