@@ -9,6 +9,7 @@ public  class NetzAnsicht extends JPanel {
     private final ZugPanel panel;
     private final BrettAnsicht brett;
     private final JLabel eigeneBahn = new JLabel();
+    private final JLabel siegerAnzeige = new JLabel("", SwingConstants.CENTER);
     private final DefaultTableModel stand = new DefaultTableModel(
             new String[]{"Bahn", "Figur 1", "Figur 2", "Figur 3", "Figur 4"}, 0) {
         @Override public boolean isCellEditable(int zeile, int spalte) { return false; }
@@ -38,6 +39,11 @@ public  class NetzAnsicht extends JPanel {
         brett = new BrettAnsicht(panel);
         add(brett, BorderLayout.CENTER);
         add(spalte, BorderLayout.EAST);
+        siegerAnzeige.setFont(new Font("Arial", Font.BOLD, 24));
+        siegerAnzeige.setForeground(new Color(20, 140, 50));
+        siegerAnzeige.setVisible(false);
+
+        add(siegerAnzeige, BorderLayout.SOUTH);
     }
 
     // Schnittstelle für die spätere lokale und Netzwerk-Farbauswahl.
@@ -61,6 +67,31 @@ public  class NetzAnsicht extends JPanel {
                 zeile[f + 1] = ZugPanel.feldname(panel.getFeld(b, f));
             }
             stand.addRow(zeile);
+        }
+        for (int b = 0; b < 4; b++) {
+            if (panel.getFeld(b, 0) != -1) {
+
+                boolean alleImZiel = true;
+
+                for (int f = 0; f < 4; f++) {
+                    int position = panel.getFeld(b, f);
+
+                    if (position < 40 || position >= 56) {
+                        alleImZiel = false;
+                        break;
+                    }
+                }
+
+                if (alleImZiel) {
+                    String name = panel.istLokal()
+                            ? "Spieler " + panel.spielerNummer(b)
+                            : "Spieler auf Bahn " + (b + 1);
+
+                    siegerAnzeige.setText(name + " hat gewonnen!");
+                    siegerAnzeige.setVisible(true);
+                    break;
+                }
+            }
         }
     }
 }

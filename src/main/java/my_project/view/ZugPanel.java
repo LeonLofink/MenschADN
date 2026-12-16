@@ -23,6 +23,7 @@ public class ZugPanel extends JPanel {
     private int eigeneBahn = -1;
     private int augenzahl;
     private Runnable beiAenderung = () -> {};
+    private int gewinner = -1;
 
     // Online schickt der Client die Anfrage. Die Antwort kommt später über empfangen().
     public ZugPanel(Consumer<String> senden) {
@@ -135,7 +136,7 @@ public class ZugPanel extends JPanel {
     // Die Reihenfolge steht in ZugPartie.standFuer().
     private void anzeigen(String text) {
         String[] daten = text.split("[:]", -1);
-        if (daten.length != 10) {
+        if (daten.length != 11) {
             return;
         }
 
@@ -147,6 +148,7 @@ public class ZugPanel extends JPanel {
             int augen = Integer.parseInt(daten[6]);
             int versuch = Integer.parseInt(daten[7]);
             String aktionen = daten[8];
+            int neuerGewinner = Integer.parseInt(daten[10]);
 
             if (neuerStand < stand || bahn < 0 || bahn > 3) {
                 return;
@@ -159,6 +161,7 @@ public class ZugPanel extends JPanel {
             }
 
             stand = neuerStand;
+            gewinner = neuerGewinner;
             eigeneBahn = bahn;
             augenzahl = augen;
             buttonsAktualisieren(dran, aktionen);

@@ -15,6 +15,8 @@ public class ZugPartie {
     private static long naechsteNummer = 0;
     private long stand = neueNummer();
 
+    private int gewinner = -1;
+
     private static synchronized long neueNummer() {
         long nummer = naechsteNummer;
         naechsteNummer++;
@@ -54,6 +56,7 @@ public class ZugPartie {
     }
 
     boolean ausfuehren(int bahn, String befehl) {
+
         if (gesperrt) {
             return false;
         }
@@ -68,11 +71,36 @@ public class ZugPartie {
             if (figur == -1 || !logik.bewegen(bahn, figur)) {
                 return false;
             }
-            gesperrt = nachBewegung.test(bahn, logik);
+
+            int position = logik.getFeld(bahn, figur);
+
+            if (position >= 40 + bahn * 4
+                    && position <= 43 + bahn * 4) {
+
+                if (alleFigurenImZiel(bahn)) {
+                    gesperrt = true;
+                    gewinner = bahn;
+                }
+            }
+            gesperrt = gesperrt || nachBewegung.test(bahn, logik);
         } else {
-            return false; // Eine Statusabfrage ändert den Spielstand nicht.
+            return false;
         }
+
         stand = neueNummer();
+        return true;
+    }
+    private boolean alleFigurenImZiel(int bahn) {
+
+        for (int figur = 0; figur < 4; figur++) {
+
+            int position = logik.getFeld(bahn, figur);
+
+            if (position < 40 + bahn * 4 || position > 43 + bahn * 4) {
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -99,7 +127,7 @@ public class ZugPartie {
         // ZugPanel liest die Werte in genau dieser Reihenfolge.
         return "ZUG:S:" + stand + ":" + bahn + ":" + dran + ":" + letzteBahn
                 + ":" + logik.getLetzterWurf() + ":" + logik.getVersuch()
-                + ":" + erlaubteAktionen(bahn) + ":" + positionen();
+                + ":" + erlaubteAktionen(bahn) + ":" + positionen() + ":" + gewinner;
     }
 
     private String erlaubteAktionen(int bahn) {
