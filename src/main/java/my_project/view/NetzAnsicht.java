@@ -31,7 +31,7 @@ public final class NetzAnsicht extends JPanel {
         JScrollPane liste = new JScrollPane(tabelle);
         liste.setBorder(BorderFactory.createTitledBorder("Positionen aller Spieler"));
         spalte.add(liste, BorderLayout.SOUTH);
-        URL bild = NetzAnsicht.class.getResource("/graphic/Original.png");
+        URL bild = NetzAnsicht.class.getResource("/graphic/original.png");
         if (bild == null) {
             add(spalte, BorderLayout.CENTER);
             return;
