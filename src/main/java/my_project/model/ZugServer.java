@@ -11,11 +11,10 @@ public class ZugServer {
     private final ZugPartie partie;
 
     public ZugServer(Server server, Spieler[] nachBahn, int ersteBahn) {
-        this(server, nachBahn, ersteBahn, (bahn, zustand) -> false);
-    }
 
-    public ZugServer(Server server, Spieler[] nachBahn, int ersteBahn,
-                     BiPredicate<Integer, ZugLogik> nachBewegung) {
+        BiPredicate<Integer, ZugLogik> nachBewegung =
+                (bahn, zustand) -> false;
+
         if (nachBahn.length != 4) {
             throw new IllegalArgumentException("Vier Bahnplätze nötig");
         }
