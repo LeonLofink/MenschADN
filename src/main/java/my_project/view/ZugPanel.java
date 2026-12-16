@@ -1,7 +1,12 @@
 package my_project.view;
 
 import javax.swing.*;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -57,6 +62,7 @@ public class ZugPanel extends JPanel {
         }
         setLayout(new GridLayout(0, 1, 0, 5));
         add(hinweis);
+        wurf.setIconTextGap(12);
         add(wurf);
         add(wuerfel);
         wuerfel.addActionListener(e -> anfragen("ZUG|W|" + stand));
@@ -146,8 +152,8 @@ public class ZugPanel extends JPanel {
             stand = neuerStand;
             eigeneBahn = bahn;
             buttonsAktualisieren(dran, aktionen);
-            hinweisAnzeigen(dran, versuch);
-            wurfAnzeigen(zuletzt, augen);
+            hinweisAnzeigen(dran, versuch, augen);
+            wurfAnzeigen(zuletzt, augen, dran == zuletzt && versuch > 0);
             beiAenderung.run();
         } catch (NumberFormatException fehler) {
             // Bei einer fehlerhaften Nachricht bleibt der bisherige Stand erhalten.
@@ -182,7 +188,7 @@ public class ZugPanel extends JPanel {
         }
     }
 
-    private void hinweisAnzeigen(int dran, int versuch) {
+    private void hinweisAnzeigen(int dran, int versuch, int augen) {
         if (dran == -1) {
             hinweis.setText("Keine weiteren Züge freigegeben");
         } else if (dran != eigeneBahn) {
@@ -191,6 +197,8 @@ public class ZugPanel extends JPanel {
             hinweis.setText("Wähle eine Figur");
         } else if (versuch > 0) {
             hinweis.setText("Noch einmal würfeln · Versuch " + (versuch + 1) + " von 3");
+        } else if (augen == 6) {
+            hinweis.setText("Du darfst noch einmal würfeln.");
         } else if (lokal) {
             hinweis.setText("Bitte würfeln");
         } else {
@@ -198,16 +206,59 @@ public class ZugPanel extends JPanel {
         }
     }
 
-    private void wurfAnzeigen(int zuletzt, int augen) {
-        if (zuletzt == -1) {
+    // Nach dem Ziehen wird der Versuch auf 0 gesetzt. Die alte Zahl bleibt
+    // im Spielstand, zählt aber nicht mehr als neuer Wurf.
+    private void wurfAnzeigen(int zuletzt, int augen, boolean aktuell) {
+        if (zuletzt == -1 || augen == 0) {
+            wurf.setIcon(null);
             wurf.setText("Noch kein Wurf");
             return;
         }
+
         String name = "Bahn " + (zuletzt + 1);
         if (lokal) {
             name = "Spieler " + spielerNummer(zuletzt);
         }
-        wurf.setText("Letzter Wurf von " + name + " · " + augen);
+
+        if (aktuell) {
+            wurf.setForeground(new Color(18, 68, 130));
+            wurf.setFont(hinweis.getFont().deriveFont(Font.BOLD, 18f));
+            wurf.setText(name + " hat eine " + augen + " gewürfelt");
+        } else {
+            wurf.setForeground(new Color(82, 91, 104));
+            wurf.setFont(hinweis.getFont().deriveFont(Font.PLAIN, 15f));
+            wurf.setText("Letzter Wurf von " + name + " · " + augen);
+        }
+        wurf.setIcon(wuerfelBild(augen, wurf.getForeground()));
+    }
+
+    // Die Punkte entstehen direkt in Java. Dafür braucht ihr keine Bilddateien.
+    private ImageIcon wuerfelBild(int augen, Color farbe) {
+        BufferedImage bild = new BufferedImage(44, 44, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = bild.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(farbe);
+        g.fillRoundRect(0, 0, 44, 44, 12, 12);
+        g.setColor(Color.WHITE);
+
+        // 1, 3 und 5 haben einen Punkt in der Mitte.
+        if (augen % 2 == 1) {
+            g.fillOval(18, 18, 8, 8);
+        }
+        if (augen >= 2) {
+            g.fillOval(6, 6, 8, 8);
+            g.fillOval(30, 30, 8, 8);
+        }
+        if (augen >= 4) {
+            g.fillOval(30, 6, 8, 8);
+            g.fillOval(6, 30, 8, 8);
+        }
+        if (augen == 6) {
+            g.fillOval(6, 18, 8, 8);
+            g.fillOval(30, 18, 8, 8);
+        }
+        g.dispose();
+        return new ImageIcon(bild);
     }
 
     public static String feldname(int id) {

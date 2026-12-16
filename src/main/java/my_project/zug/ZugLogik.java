@@ -65,24 +65,8 @@ public class ZugLogik {
         if (!auswahlOffen || bahn != amZug || figur < 0 || figur > 3) {
             return false;
         }
-        if (zielfeld(figur, letzterWurf) == -1) {
-            return false;
-        }
-        if (!hatFigurImHaus()) {
-            return true;
-        }
 
-        int startFigur = eigeneFigur(FeldGraph.start(bahn));
-        // Ist der Start frei oder vom Gegner besetzt, muss eine Figur heraus.
-        if (letzterWurf == 6 && startFigur == -1) {
-            return feld[bahn][figur] >= 56;
-        }
-        // Solange noch Figuren im Haus sind, muss man den Start freimachen,
-        // wenn das möglich ist. Das gilt auch bei einer zweiten Sechs.
-        if (startFigur != -1 && zielfeld(startFigur, letzterWurf) != -1) {
-            return figur == startFigur;
-        }
-        return true;
+        return zielfeld(figur, letzterWurf) != -1;
     }
 
     public boolean bewegen(int bahn, int figur) {
