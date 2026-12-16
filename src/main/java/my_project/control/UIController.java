@@ -1,6 +1,7 @@
 package my_project.control;
 
 import my_project.model.Client1;
+import my_project.model.ZugPartie;
 import my_project.view.VerbindungsFenster;
 import my_project.view.ZugPanel;
 import my_project.view.NetzAnsicht;
@@ -25,6 +26,29 @@ public class UIController {
         this.port = port;
         verbindungsseite.setVerbindungsAktion(this::verbinden);
         if (hostAdressen != null) verbindungsseite.vorbelegen("127.0.0.1", port);
+    }
+
+    /** Ein gemeinsames Fenster ohne Client, Server oder Verbindungsdialog. */
+    public static void lokalStarten(int anzahl) {
+        ZugPartie partie = ZugPartie.lokal(anzahl);
+        ZugPanel panel = ZugPanel.lokal(partie::lokalAusfuehren);
+        NetzAnsicht spiel = new NetzAnsicht(panel);
+        panel.beiAenderung(spiel::aktualisieren);
+        panel.standAnfordern();
+
+        JFrame fenster = new JFrame("Lokales Spiel · " + anzahl + " Spieler");
+        fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        spielAnzeigen(fenster, spiel);
+        fenster.setVisible(true);
+    }
+
+    private static void spielAnzeigen(JFrame fenster, NetzAnsicht spiel) {
+        fenster.setContentPane(spiel);
+        Rectangle platz = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        fenster.setSize(Math.min(1100, platz.width), Math.min(720, platz.height));
+        fenster.setLocationRelativeTo(null);
+        fenster.revalidate();
+        fenster.repaint();
     }
 
     public void starten() {
@@ -137,12 +161,7 @@ public class UIController {
             if (fenster.getContentPane() == spiel) return;
             fenster.setTitle("Netzwerkspiel · Bahn " + (panel.getEigeneBahn() + 1)
                     + (hostAdressen == null ? "" : " · Host"));
-            fenster.setContentPane(spiel);
-            Rectangle platz = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-            fenster.setSize(Math.min(1100, platz.width), Math.min(720, platz.height));
-            fenster.setLocationRelativeTo(null);
-            fenster.revalidate();
-            fenster.repaint();
+            spielAnzeigen(fenster, spiel);
         });
 
         long anfang = System.nanoTime();

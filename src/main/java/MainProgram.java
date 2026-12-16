@@ -1,5 +1,6 @@
 import my_project.control.UIController;
 import my_project.model.Server1;
+import my_project.view.StartMenue;
 import javax.swing.*;
 import java.net.*;
 import java.util.Enumeration;
@@ -16,37 +17,50 @@ public class MainProgram {
             return;
         }
         SwingUtilities.invokeLater(() -> {
-            String modus;
-            if (args.length > 0) {
-                modus = args[0];
-            } else {
-                int wahl = JOptionPane.showOptionDialog(null, "Wie möchtest du spielen?",
-                        "Netzwerkspiel", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
-                        null, new String[]{"Hosten und mitspielen", "Beitreten"}, "Hosten und mitspielen");
-                if (wahl < 0) return;
-                modus = wahl == 0 ? "host" : "client";
-            }
-            if (modus.equalsIgnoreCase("client")) {
+            if (args.length == 0) {
+                menue();
+            } else if (args[0].equalsIgnoreCase("client")) {
                 new UIController().starten();
-                return;
-            }
-            if (!modus.equalsIgnoreCase("host")) {
+            } else if (args[0].equalsIgnoreCase("host")) {
+                Integer anzahl = args.length > 1 ? Integer.valueOf(args[1])
+                        : (Integer) JOptionPane.showInputDialog(null, "Spieler insgesamt (dich mitgezählt)",
+                        "Runde hosten", JOptionPane.QUESTION_MESSAGE, null, new Integer[]{2, 3, 4}, 2);
+                if (anzahl != null) hosten(anzahl, args.length > 2 ? Integer.parseInt(args[2]) : PORT);
+            } else {
                 JOptionPane.showMessageDialog(null, "Bitte host, client oder server angeben.");
-                return;
             }
-            Integer anzahl = args.length > 1 ? Integer.valueOf(args[1])
-                    : (Integer) JOptionPane.showInputDialog(null, "Spieler insgesamt (dich mitgezählt)",
-                    "Runde hosten", JOptionPane.QUESTION_MESSAGE, null, new Integer[]{2, 3, 4}, 2);
-            if (anzahl == null) return;
-            int port = args.length > 2 ? Integer.parseInt(args[2]) : PORT;
-            String adressen = lokaleAdressen();
-            if (serverStarten(anzahl, port) == null) {
-                JOptionPane.showMessageDialog(null, "Serverstart fehlgeschlagen. Prüfe, ob Port "
-                        + port + " frei ist.", "Server", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            new UIController(adressen, port).starten();
         });
+    }
+
+    private static void menue() {
+        JFrame fenster = new JFrame("Mensch ärgere dich nicht");
+        fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        fenster.setContentPane(new StartMenue(
+                anzahl -> {
+                    UIController.lokalStarten(anzahl);
+                    fenster.dispose();
+                },
+                anzahl -> {
+                    if (hosten(anzahl, PORT)) fenster.dispose();
+                },
+                () -> {
+                    new UIController().starten();
+                    fenster.dispose();
+                }));
+        fenster.setSize(420, 230);
+        fenster.setMinimumSize(fenster.getSize());
+        fenster.setLocationRelativeTo(null);
+        fenster.setVisible(true);
+    }
+
+    private static boolean hosten(int anzahl, int port) {
+        if (serverStarten(anzahl, port) == null) {
+            JOptionPane.showMessageDialog(null, "Serverstart fehlgeschlagen. Prüfe, ob Port "
+                    + port + " frei ist.", "Server", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        new UIController(lokaleAdressen(), port).starten();
+        return true;
     }
 
     private static Server1 serverStarten(int anzahl, int port) {

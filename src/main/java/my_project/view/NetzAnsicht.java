@@ -23,6 +23,10 @@ public final class NetzAnsicht extends JPanel {
         spalte.add(eigeneBahn, BorderLayout.NORTH);
         spalte.add(panel, BorderLayout.CENTER);
         JTable tabelle = new JTable(stand);
+        if (panel.istLokal()) {
+            tabelle.getColumnModel().getColumn(0).setHeaderValue("Spieler");
+            eigeneBahn.setFont(eigeneBahn.getFont().deriveFont(Font.BOLD, 18f));
+        }
         tabelle.setRowHeight(26);
         tabelle.getTableHeader().setReorderingAllowed(false);
         tabelle.setFocusable(false);
@@ -31,7 +35,7 @@ public final class NetzAnsicht extends JPanel {
         JScrollPane liste = new JScrollPane(tabelle);
         liste.setBorder(BorderFactory.createTitledBorder("Positionen aller Spieler"));
         spalte.add(liste, BorderLayout.SOUTH);
-        URL bild = NetzAnsicht.class.getResource("/graphic/original.png");
+        URL bild = NetzAnsicht.class.getResource("/graphic/Original.png");
         if (bild == null) {
             add(spalte, BorderLayout.CENTER);
             return;
@@ -54,12 +58,15 @@ public final class NetzAnsicht extends JPanel {
 
     public void aktualisieren() {
         int ich = panel.getEigeneBahn();
-        eigeneBahn.setText("Deine Bahn · " + (ich + 1));
+        eigeneBahn.setText(panel.istLokal() ? "Spieler " + panel.spielerNummer(ich) + " ist am Zug"
+                : "Deine Bahn · " + (ich + 1));
         stand.setRowCount(0);
         for (int b = 0; b < 4; b++) {
             if (panel.getFeld(b, 0) == -1) continue;
             String[] zeile = new String[5];
-            zeile[0] = (b + 1) + (b == ich ? " (du)" : "");
+            zeile[0] = panel.istLokal()
+                    ? panel.spielerNummer(b) + (b == ich ? " (dran)" : "")
+                    : (b + 1) + (b == ich ? " (du)" : "");
             for (int f = 0; f < 4; f++) {
                 zeile[f + 1] = ZugPanel.feldname(panel.getFeld(b, f));
             }

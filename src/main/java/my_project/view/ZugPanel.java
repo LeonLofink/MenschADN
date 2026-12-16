@@ -4,10 +4,12 @@ import javax.swing.*;
 import java.awt.GridLayout;
 import java.util.Arrays;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Nur der Würfel und die Auswahl der eigenen Figuren. Das Brett bleibt separat. */
 public final class ZugPanel extends JPanel {
     private final Consumer<String> senden;
+    private final boolean lokal;
     private final JLabel hinweis = new JLabel("Warte auf den Zugstand …");
     private final JLabel wurf = new JLabel("Noch kein Wurf");
     private final JButton wuerfel = new JButton("Würfeln");
@@ -19,6 +21,33 @@ public final class ZugPanel extends JPanel {
 
     public ZugPanel(Consumer<String> senden) {
         this.senden = senden;
+        lokal = false;
+        aufbauen();
+    }
+
+    /** Lokale Antworten kommen direkt auf dem Swing-Thread, ohne Netzwerk. */
+    private ZugPanel(Function<String, String> ausfuehren) {
+        senden = befehl -> anzeigen(ausfuehren.apply(befehl));
+        lokal = true;
+        aufbauen();
+    }
+
+    public static ZugPanel lokal(Function<String, String> ausfuehren) {
+        return new ZugPanel(ausfuehren);
+    }
+
+    public boolean istLokal() { return lokal; }
+
+    // Bei zwei Spielern ist die zweite besetzte Bahn die gegenüberliegende Bahn 3.
+    int spielerNummer(int bahn) {
+        int nummer = 0;
+        for (int b = 0; b <= bahn; b++) {
+            if (getFeld(b, 0) != -1) nummer++;
+        }
+        return nummer;
+    }
+
+    private void aufbauen() {
         Arrays.fill(positionen, -1);
         setLayout(new GridLayout(0, 1, 0, 5));
         add(hinweis);
@@ -104,9 +133,10 @@ public final class ZugPanel extends JPanel {
             else if (dran != ich) hinweis.setText("Bahn " + (dran + 1) + " ist am Zug");
             else if (!w) hinweis.setText("Wähle eine Figur");
             else if (versuch > 0) hinweis.setText("Noch einmal würfeln · Versuch " + (versuch + 1) + " von 3");
-            else hinweis.setText("Du bist am Zug");
+            else hinweis.setText(lokal ? "Bitte würfeln" : "Du bist am Zug");
             wurf.setText(zuletzt == -1 ? "Noch kein Wurf"
-                    : "Letzter Wurf von Bahn " + (zuletzt + 1) + " · " + augen);
+                    : "Letzter Wurf von " + (lokal ? "Spieler " + spielerNummer(zuletzt)
+                    : "Bahn " + (zuletzt + 1)) + " · " + augen);
             beiAenderung.run();
         } catch (NumberFormatException ungueltig) {
             // Der letzte vollständig empfangene Stand bleibt erhalten.
