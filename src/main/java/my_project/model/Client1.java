@@ -32,7 +32,7 @@ public class Client1 extends Client {
         ZugPanel panel = zugPanel;
         if (panel != null && panel.empfangen(text)) return;
         Consumer<String> empfaenger = netzMeldung;
-        if (empfaenger != null && text.startsWith("NETZ|")) {
+        if (empfaenger != null && text.startsWith("NETZ:")) {
             SwingUtilities.invokeLater(() -> empfaenger.accept(text));
         }
     }

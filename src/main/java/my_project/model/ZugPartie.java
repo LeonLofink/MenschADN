@@ -58,12 +58,12 @@ public class ZugPartie {
             return false;
         }
         // Nur Befehle mit der aktuellen Standnummer können etwas verändern.
-        if (befehl.equals("ZUG|W|" + stand)) {
+        if (befehl.equals("ZUG:W:" + stand)) {
             if (!logik.wuerfeln(bahn)) {
                 return false;
             }
             letzteBahn = bahn;
-        } else if (befehl.startsWith("ZUG|F|")) {
+        } else if (befehl.startsWith("ZUG:F:")) {
             int figur = figurAusBefehl(befehl);
             if (figur == -1 || !logik.bewegen(bahn, figur)) {
                 return false;
@@ -79,7 +79,7 @@ public class ZugPartie {
     // Beispiel ZUG|F|12|2 wählt Figur 3 beim Stand 12.
     private int figurAusBefehl(String befehl) {
         for (int figur = 0; figur < 4; figur++) {
-            if (befehl.equals("ZUG|F|" + stand + "|" + figur)) {
+            if (befehl.equals("ZUG:F:" + stand + ":" + figur)) {
                 return figur;
             }
         }
@@ -97,9 +97,9 @@ public class ZugPartie {
             dran = -1;
         }
         // ZugPanel liest die Werte in genau dieser Reihenfolge.
-        return "ZUG|S|" + stand + "|" + bahn + "|" + dran + "|" + letzteBahn
-                + "|" + logik.getLetzterWurf() + "|" + logik.getVersuch()
-                + "|" + erlaubteAktionen(bahn) + "|" + positionen();
+        return "ZUG:S:" + stand + ":" + bahn + ":" + dran + ":" + letzteBahn
+                + ":" + logik.getLetzterWurf() + ":" + logik.getVersuch()
+                + ":" + erlaubteAktionen(bahn) + ":" + positionen();
     }
 
     private String erlaubteAktionen(int bahn) {

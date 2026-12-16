@@ -142,12 +142,12 @@ public class UIController {
 
         aktiv.beiNetzmeldung(text -> {
             if (aktiv != client) return;
-            if (text.equals("NETZ|VOLL")) {
+            if (text.equals("NETZ:VOLL")) {
                 zurueck("Alle Plätze sind belegt. Die Runde läuft bereits.");
-            } else if (text.equals("NETZ|ABBRUCH")) {
+            } else if (text.equals("NETZ:ABBRUCH")) {
                 zurueck("Ein Spieler hat die Verbindung getrennt. Bitte alle neu verbinden.");
-            } else if (text.startsWith("NETZ|WARTEN|")) {
-                String[] werte = text.split("[|]");
+            } else if (text.startsWith("NETZ:WARTEN:")) {
+                String[] werte = text.split("[:]");
                 if (werte.length == 4) wartestand.setText("Verbunden · " + werte[2] + " von "
                         + werte[3] + " Spielern. Warte auf Mitspieler …");
             }

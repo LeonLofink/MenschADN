@@ -15,15 +15,13 @@ import java.awt.event.MouseEvent;
 public class InputManager extends InteractiveGraphicalObject {
 
     private final ProgramController programController;
-    private final Client1 client;
 
     /**
      * Objekterzeugung
      * @param programController Nötig als Objekt vom Controllerbereich, das informiert wird
      */
-    public InputManager(ProgramController programController, Client1 client){
+    public InputManager(ProgramController programController){
         this.programController = programController;
-        this.client = client;
     }
 
     @Override
@@ -33,10 +31,6 @@ public class InputManager extends InteractiveGraphicalObject {
 
     @Override
     public void keyPressed(int e) {
-        System.out.println("PRESSED");
-        System.out.println("Client:" + client);
-        client.send("HIHIHI");
-        System.out.println("Client send message");
     }
 
 }

@@ -47,7 +47,7 @@ public class ZugServer {
 
     // Server1 ruft diese Methode aus processMessage auf.
     public boolean empfangen(String ip, int port, String text) {
-        if (!text.startsWith("ZUG|")) {
+        if (!text.startsWith("ZUG:")) {
             return false;
         }
         int bahn = findeBahn(ip, port);

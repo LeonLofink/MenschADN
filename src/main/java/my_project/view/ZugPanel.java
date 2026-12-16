@@ -66,7 +66,7 @@ public class ZugPanel extends JPanel {
         wurf.setIconTextGap(12);
         add(wurf);
         add(wuerfel);
-        wuerfel.addActionListener(e -> anfragen("ZUG|W|" + stand));
+        wuerfel.addActionListener(e -> anfragen("ZUG:W:" + stand));
         for (int figur = 0; figur < 4; figur++) {
             figuren[figur] = figurButton(figur);
             add(figuren[figur]);
@@ -76,14 +76,14 @@ public class ZugPanel extends JPanel {
 
     private JButton figurButton(int nummer) {
         JButton button = new JButton("Figur " + (nummer + 1));
-        button.addActionListener(e -> anfragen("ZUG|F|" + stand + "|" + nummer));
+        button.addActionListener(e -> anfragen("ZUG:F:" + stand + ":" + nummer));
         return button;
     }
 
     public int getEigeneBahn() { return eigeneBahn; }
     public long getStand() { return stand; }
 
-    public void standAnfordern() { senden.accept("ZUG|STATUS"); }
+    public void standAnfordern() { senden.accept("ZUG:STATUS"); }
 
     private void sperren() {
         wuerfel.setEnabled(false);
@@ -124,7 +124,7 @@ public class ZugPanel extends JPanel {
     public void beiAenderung(Runnable aktion) { beiAenderung = aktion; }
 
     public boolean empfangen(String text) {
-        if (!text.startsWith("ZUG|S|")) {
+        if (!text.startsWith("ZUG:S:")) {
             return false;
         }
         // Swing darf die Buttons nur auf dem Oberflächen-Thread verändern.
@@ -134,7 +134,7 @@ public class ZugPanel extends JPanel {
 
     // Die Reihenfolge steht in ZugPartie.standFuer().
     private void anzeigen(String text) {
-        String[] daten = text.split("[|]", -1);
+        String[] daten = text.split("[:]", -1);
         if (daten.length != 10) {
             return;
         }

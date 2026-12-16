@@ -101,10 +101,14 @@ public class ProgramController {
             return null;
         }
         Runtime.getRuntime().addShutdownHook(new Thread(server::close, "Server-beenden"));
-        System.out.println("Server bereit. Port " + port + " | Spieler " + anzahl + " | " + lokaleAdressen());
+        System.out.println("Server bereit. Port " + port + " : Spieler " + anzahl + " : " + lokaleAdressen());
         return server;
     }
 
+    /**
+     *
+     * @return lokale IP-Adresse
+     */
     private String lokaleAdressen() {
         StringJoiner liste = new StringJoiner(", ");
         try {

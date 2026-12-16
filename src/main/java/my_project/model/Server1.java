@@ -11,11 +11,6 @@ public class Server1 extends Server {
     private ZugServer zugServer;
     private boolean beendet;
 
-    // Die vorhandene ZugDemo und ein externer Spielstart können die Bahnen selbst zuordnen.
-    public Server1(int port) {
-        this(port, 0);
-    }
-
     public Server1(int port, int anzahl) {
         super(port, false);
         if (anzahl != 0 && (anzahl < 2 || anzahl > 4)) {
@@ -46,9 +41,9 @@ public class Server1 extends Server {
     public synchronized void processMessage(String ip, int port, String text) {
         if (beendet) return;
         if (anzahl > 0 && finde(ip, port) == -1) {
-            if (!text.equals("ZUG|STATUS")) return;
+            if (!text.equals("ZUG:STATUS")) return;
             if (zugServer != null || availablePlayers >= anzahl) {
-                send(ip, port, "NETZ|VOLL");
+                send(ip, port, "NETZ:VOLL");
                 closeConnection(ip, port);
                 return;
             }
@@ -69,12 +64,12 @@ public class Server1 extends Server {
             currentPlayer = zugServer.getAmZug();
             return;
         }
-        if (anzahl > 0 && text.startsWith("ZUG|")) wartestand();
+        if (anzahl > 0 && text.startsWith("ZUG:")) wartestand();
     }
 
     private void wartestand() {
         for (int i = 0; i < availablePlayers; i++) {
-            send(player[i].getIP(), player[i].port, "NETZ|WARTEN|" + availablePlayers + "|" + anzahl);
+            send(player[i].getIP(), player[i].port, "NETZ:WARTEN:" + availablePlayers + ":" + anzahl);
         }
     }
 
@@ -83,12 +78,6 @@ public class Server1 extends Server {
         if (modul != null) {
             currentPlayer = modul.getAmZug();
             modul.aktualisieren();
-        }
-    }
-
-    public synchronized void nextPlayer() {
-        if (zugServer == null && availablePlayers > 0) {
-            currentPlayer = (currentPlayer + 1) % availablePlayers;
         }
     }
 
@@ -114,7 +103,7 @@ public class Server1 extends Server {
         while (availablePlayers > 0) {
             Spieler s = player[--availablePlayers];
             player[availablePlayers] = null;
-            send(s.getIP(), s.port, "NETZ|ABBRUCH");
+            send(s.getIP(), s.port, "NETZ:ABBRUCH");
             closeConnection(s.getIP(), s.port);
         }
     }
