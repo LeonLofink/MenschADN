@@ -1,3 +1,4 @@
+import KAGO_framework.control.MainController;
 import my_project.control.UIController;
 import my_project.model.Server1;
 import my_project.view.StartMenue;
@@ -10,26 +11,8 @@ public class MainProgram {
     private static final int PORT = 6666;
 
     public static void main(String[] args) {
-        if (args.length > 0 && args[0].equalsIgnoreCase("server")) {
-            int anzahl = args.length > 1 ? Integer.parseInt(args[1]) : 2;
-            int port = args.length > 2 ? Integer.parseInt(args[2]) : PORT;
-            if (serverStarten(anzahl, port) == null) System.exit(1);
-            return;
-        }
-        SwingUtilities.invokeLater(() -> {
-            if (args.length == 0) {
-                menue();
-            } else if (args[0].equalsIgnoreCase("client")) {
-                new UIController().starten();
-            } else if (args[0].equalsIgnoreCase("host")) {
-                Integer anzahl = args.length > 1 ? Integer.valueOf(args[1])
-                        : (Integer) JOptionPane.showInputDialog(null, "Spieler insgesamt (dich mitgezählt)",
-                        "Runde hosten", JOptionPane.QUESTION_MESSAGE, null, new Integer[]{2, 3, 4}, 2);
-                if (anzahl != null) hosten(anzahl, args.length > 2 ? Integer.parseInt(args[2]) : PORT);
-            } else {
-                JOptionPane.showMessageDialog(null, "Bitte host, client oder server angeben.");
-            }
-        });
+        MainController.startFramework();
+        //menue();
     }
 
     private static void menue() {
