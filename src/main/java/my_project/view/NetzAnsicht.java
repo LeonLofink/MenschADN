@@ -9,6 +9,8 @@ public class NetzAnsicht extends JPanel {
     private final ZugPanel panel;
     private final BrettAnsicht brett;
     private final JLabel siegerAnzeige = new JLabel("", SwingConstants.CENTER);
+    private final JLabel siegeAnzeige = new JLabel("", SwingConstants.CENTER);
+    private final JButton neueRundeButton = new JButton("Neue Runde starten");
     private final DefaultTableModel stand = new DefaultTableModel(
             new String[]{"Bahn", "Figur 1", "Figur 2", "Figur 3", "Figur 4"}, 0) {
         @Override public boolean isCellEditable(int zeile, int spalte) { return false; }
@@ -47,7 +49,20 @@ public class NetzAnsicht extends JPanel {
         siegerAnzeige.setFont(new Font("Arial", Font.BOLD, 24));
         siegerAnzeige.setForeground(new Color(20, 140, 50));
         siegerAnzeige.setVisible(false);
-        add(siegerAnzeige, BorderLayout.SOUTH);
+
+        JPanel unten = new JPanel(new GridLayout(3, 1, 0, 5));
+
+        neueRundeButton.setVisible(false);
+
+        neueRundeButton.addActionListener(e -> {
+            panel.neueRundeAnfordern();
+        });
+
+        unten.add(siegerAnzeige);
+        unten.add(siegeAnzeige);
+        unten.add(neueRundeButton);
+
+        add(unten, BorderLayout.SOUTH);
     }
 
     public void setSpielerfarbe(int bahn, Color farbe) {
@@ -58,6 +73,24 @@ public class NetzAnsicht extends JPanel {
         brett.repaint();
         int ich = panel.getEigeneBahn();
         int gewinner = panel.getGewinner();
+        int[] siege = panel.getSiege();
+
+        String text = "Bisherige Siege: ";
+
+        for (int b = 0; b < 4; b++) {
+            if (panel.getFeld(b, 0) == -1) {
+                continue;
+            }
+
+            if (!text.equals("Bisherige Siege: ")) {
+                text += " | ";
+            }
+
+            text += "Spieler " + (b + 1) + ": " + siege[b];
+        }
+
+        siegeAnzeige.setText(text);
+        neueRundeButton.setVisible(gewinner != -1);
 
         // Die ZugPartie hat den Sieg bereits geprüft und die Gewinnerbahn gesendet.
         siegerAnzeige.setVisible(gewinner != -1);

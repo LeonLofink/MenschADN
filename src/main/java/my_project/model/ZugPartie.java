@@ -5,8 +5,10 @@ import java.util.function.BiPredicate;
 
 /** Eine gemeinsame Verarbeitung für lokale Züge und Nachrichten vom Client. */
 public class ZugPartie {
-    private final ZugLogik logik;
-    // Die Gewinnkontrolle kann nach einem Zug true zurückgeben und das Spiel sperren.
+    private ZugLogik logik;
+    private final boolean[] belegt;
+    private final int ersteBahn;
+    private final int[] siege = new int[4];
     private final BiPredicate<Integer, ZugLogik> nachBewegung;
     private boolean gesperrt;
     private int letzteBahn = -1;
@@ -24,7 +26,9 @@ public class ZugPartie {
     }
 
     ZugPartie(boolean[] belegt, int ersteBahn, BiPredicate<Integer, ZugLogik> nachBewegung) {
-        logik = new ZugLogik(belegt, ersteBahn);
+        this.belegt = belegt.clone();
+        this.ersteBahn = ersteBahn;
+        logik = new ZugLogik(this.belegt, ersteBahn);
         this.nachBewegung = nachBewegung;
     }
 
@@ -57,6 +61,15 @@ public class ZugPartie {
 
     boolean ausfuehren(int bahn, String befehl) {
 
+        if (befehl.equals("ZUG:RESET") && gesperrt) {
+            logik = new ZugLogik(belegt, ersteBahn);
+            gesperrt = false;
+            gewinner = -1;
+            letzteBahn = -1;
+            stand = neueNummer();
+            return true;
+        }
+
         if (gesperrt) {
             return false;
         }
@@ -80,6 +93,7 @@ public class ZugPartie {
                 if (alleFigurenImZiel(bahn)) {
                     gesperrt = true;
                     gewinner = bahn;
+                    siege[bahn]++;
                 }
             }
             gesperrt = gesperrt || nachBewegung.test(bahn, logik);
@@ -119,6 +133,15 @@ public class ZugPartie {
         stand = neueNummer();
     }
 
+    public int[] getSiege() {
+        return siege.clone();
+    }
+
+    private String siegeAlsText() {
+        return siege[0] + "," + siege[1] + ","
+                + siege[2] + "," + siege[3];
+    }
+
     String standFuer(int bahn) {
         int dran = getAmZug();
         if (gesperrt) {
@@ -127,7 +150,8 @@ public class ZugPartie {
         // ZugPanel liest die Werte in genau dieser Reihenfolge.
         return "ZUG:S:" + stand + ":" + bahn + ":" + dran + ":" + letzteBahn
                 + ":" + logik.getLetzterWurf() + ":" + logik.getVersuch()
-                + ":" + erlaubteAktionen(bahn) + ":" + positionen() + ":" + gewinner;
+                + ":" + erlaubteAktionen(bahn) + ":" + positionen() + ":" + gewinner
+                + ":" + siegeAlsText();
     }
 
     private String erlaubteAktionen(int bahn) {

@@ -22,6 +22,7 @@ public class ZugPanel extends JPanel {
     private int augenzahl;
     private Runnable beiAenderung = () -> {};
     private int gewinner = -1;
+    private int[] siege = new int[4];
     private JPanel panel1;
     private JButton wuerfelButton;
     private JButton figur1Button;
@@ -104,6 +105,16 @@ public class ZugPanel extends JPanel {
 
     public int getGewinner() { return gewinner; }
 
+    public int[] getSiege() {
+        return siege.clone();
+    }
+
+    public void neueRundeAnfordern() {
+        if (gewinner != -1) {
+            senden.accept("ZUG:RESET");
+        }
+    }
+
     public int getEigeneBahn() { return eigeneBahn; }
     public long getStand() { return stand; }
 
@@ -159,7 +170,7 @@ public class ZugPanel extends JPanel {
     // Die Reihenfolge steht in ZugPartie.standFuer().
     private void anzeigen(String text) {
         String[] daten = text.split("[:]", -1);
-        if (daten.length != 11) {
+        if (daten.length != 12) {
             return;
         }
 
@@ -172,6 +183,17 @@ public class ZugPanel extends JPanel {
             int versuch = Integer.parseInt(daten[7]);
             String aktionen = daten[8];
             int neuerGewinner = Integer.parseInt(daten[10]);
+            String[] siegeDaten = daten[11].split(",");
+
+            if (siegeDaten.length != 4) return;
+
+            int[] neueSiege = new int[4];
+
+            for (int i = 0; i < 4; i++) {
+                neueSiege[i] = Integer.parseInt(siegeDaten[i]);
+
+                if (neueSiege[i] < 0) return;
+            }
 
             if (neuerGewinner < -1 || neuerGewinner > 3) return;
             if (neuerStand < stand || bahn < 0 || bahn > 3) {
@@ -186,6 +208,7 @@ public class ZugPanel extends JPanel {
 
             stand = neuerStand;
             gewinner = neuerGewinner;
+            siege = neueSiege;
             eigeneBahn = bahn;
             // Die Zuglogik kann beim letzten Zug schon zum nächsten Spieler wechseln.
             if (lokal && gewinner != -1) {
