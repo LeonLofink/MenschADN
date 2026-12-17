@@ -44,7 +44,6 @@ public class NetzAnsicht extends JPanel {
     public NetzAnsicht(ZugPanel panel) {
         super(new BorderLayout());
         this.panel = panel;
-        if (hauptPanel == null) formOhneCompiler();
 
         brett = new BrettAnsicht(panel);
         brettPanel.add(brett, BorderLayout.CENTER);
@@ -155,26 +154,5 @@ public class NetzAnsicht extends JPanel {
             }
             stand.addRow(zeile);
         }
-    }
-
-    /**
-     * Erstellt die Anordnung aus Brett, Zugbereich und Tabelle in Java, falls das
-     * IntelliJ-Formular beim Erstellen des Programms nicht eingebunden wurde.
-     */
-    private void formOhneCompiler() {
-        hauptPanel = new JPanel(new BorderLayout(15, 0));
-        hauptPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        brettPanel = new JPanel(new BorderLayout());
-        spielerLabel = new JLabel();
-        zugBereich = new JPanel(new BorderLayout());
-        spielerTabelle = new JTable();
-        tabellenScrollPane = new JScrollPane(spielerTabelle);
-        JPanel spalte = new JPanel(new BorderLayout(0, 10));
-        spalte.setPreferredSize(new Dimension(386, 500));
-        spalte.add(spielerLabel, BorderLayout.NORTH);
-        spalte.add(zugBereich, BorderLayout.CENTER);
-        spalte.add(tabellenScrollPane, BorderLayout.SOUTH);
-        hauptPanel.add(brettPanel, BorderLayout.CENTER);
-        hauptPanel.add(spalte, BorderLayout.EAST);
     }
 }

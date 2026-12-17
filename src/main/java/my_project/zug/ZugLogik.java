@@ -1,5 +1,8 @@
 package my_project.zug;
 
+import my_project.model.Wuerfel;
+import my_project.view.FeldGraph;
+
 import java.util.function.IntSupplier;
 
 /** Hier stehen die Regeln für Würfeln, Ziehen und Spielerwechsel. */

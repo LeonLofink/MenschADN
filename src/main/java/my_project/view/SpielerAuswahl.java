@@ -26,7 +26,6 @@ public class SpielerAuswahl {
      * @param zurueck Aktion zum Wechsel auf die vorherige Menüseite
      */
     public SpielerAuswahl(boolean imNetz, IntConsumer starten, Runnable zurueck) {
-        if (hauptPanel == null) formOhneCompiler();
         if (imNetz) {
             titelLabel.setText("Wie viele Spieler insgesamt (inkl. Host)?");
         } else {
@@ -45,20 +44,5 @@ public class SpielerAuswahl {
      */
     public JPanel getPanel() {
         return hauptPanel;
-    }
-
-    /**
-     * Ordnet die drei Auswahlknöpfe und die Zurück-Schaltfläche an, wenn das IntelliJ-Formular
-     * fehlt.
-     */
-    private void formOhneCompiler() {
-        hauptPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        JPanel auswahl = new JPanel(new GridLayout(1, 3, 10, 0));
-        auswahl.add(zweiSpielerButton);
-        auswahl.add(dreiSpielerButton);
-        auswahl.add(vierSpielerButton);
-        hauptPanel.add(titelLabel, BorderLayout.NORTH);
-        hauptPanel.add(auswahl, BorderLayout.CENTER);
-        hauptPanel.add(zurueckButton, BorderLayout.SOUTH);
     }
 }

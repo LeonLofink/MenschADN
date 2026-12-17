@@ -1,7 +1,9 @@
 package my_project.model;
 
+import my_project.view.FeldGraph;
+
 /**
- * Ordnet jeder der 72 Feldnummern aus {@link my_project.zug.FeldGraph} den Mittelpunkt im 1006 ×
+ * Ordnet jeder der 72 Feldnummern aus {@link FeldGraph} den Mittelpunkt im 1006 ×
  * 1000 Pixel großen Brettbild zu. Jeder Eintrag in {@code raster} enthält eine Spalte und eine
  * Zeile. Erst der Zugriff auf {@code rasterX} und {@code rasterY} liefert Pixelkoordinaten.
  *

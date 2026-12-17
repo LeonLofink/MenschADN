@@ -114,9 +114,6 @@ public class ZugPanel extends JPanel {
         for (int i = 0; i < positionen.length; i++) {
             positionen[i] = -1;
         }
-        if (panel1 == null) {
-            formOhneCompiler();
-        }
         setLayout(new BorderLayout());
         add(panel1, BorderLayout.CENTER);
         wurfLabel.setIconTextGap(12);
@@ -131,28 +128,6 @@ public class ZugPanel extends JPanel {
             );
         }
         sperren();
-    }
-
-    /**
-     * Erstellt die beiden Anzeigen sowie die Knöpfe für den Würfel und die vier Figuren, falls das
-     * IntelliJ-Formular nicht eingebunden wurde.
-     */
-    private void formOhneCompiler() {
-        panel1 = new JPanel(new GridLayout(7, 1, 0, 5));
-        hinweisLabel = new JLabel("Warte auf den Zugstand …");
-        wurfLabel = new JLabel("Noch kein Wurf");
-        wuerfelButton = new JButton("Würfeln");
-        figur1Button = new JButton("Figur 1");
-        figur2Button = new JButton("Figur 2");
-        figur3Button = new JButton("Figur 3");
-        figur4Button = new JButton("Figur 4");
-        panel1.add(hinweisLabel);
-        panel1.add(wurfLabel);
-        panel1.add(wuerfelButton);
-        panel1.add(figur1Button);
-        panel1.add(figur2Button);
-        panel1.add(figur3Button);
-        panel1.add(figur4Button);
     }
 
     /**

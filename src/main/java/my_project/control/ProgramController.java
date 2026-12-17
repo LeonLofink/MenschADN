@@ -21,7 +21,6 @@ import java.util.StringJoiner;
 public class ProgramController {
 
     private final ViewController viewController;
-    private GameBoard gameboard;
     private static final int PORT = 6666;
 
     /**
@@ -33,16 +32,17 @@ public class ProgramController {
         this.viewController = viewController;
     }
 
-    /** Öffnet beim einmaligen Startaufruf des Frameworks das Menü zur Wahl des Spielmodus. */
+    /**
+     * Diese Methode wird genau ein mal nach Programmstart aufgerufen. Hier sollte also alles geregelt werden,
+     * was zu diesem Zeipunkt passieren muss.
+     */
     public void startProgram() {
         menue();
     }
 
     /**
-     * Wird von KAGO bei jedem Bildwechsel aufgerufen. Die Zugsteuerung reagiert auf Eingaben und
-     * Nachrichten, daher bleibt dieser Aufruf im Spiel leer.
-     *
-     * @param dt Zeit seit dem vorherigen Bild in Sekunden
+     * Diese Methode wird vom ViewController-Objekt automatisch mit jedem Frame aufgerufen (ca. 60mal pro Sekunde)
+     * @param dt Zeit seit letztem Frame in Sekunden
      */
     public void updateProgram(double dt){
 

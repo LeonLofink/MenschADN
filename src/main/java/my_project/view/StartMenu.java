@@ -31,8 +31,6 @@ public class StartMenu extends JPanel {
         this.lokal = lokal;
         this.hosten = hosten;
         this.beitreten = beitreten;
-
-        if (hauptPanel == null) formOhneCompiler();
         lokalButton.addActionListener(e -> spielerzahl(false));
         onlineButton.addActionListener(e -> online());
         startseite();
@@ -79,18 +77,5 @@ public class StartMenu extends JPanel {
         add(seite, BorderLayout.CENTER);
         revalidate();
         repaint();
-    }
-
-    /**
-     * Baut die Startseite mit den beiden Spielmodi auf, falls das IntelliJ-Formular nicht
-     * eingebunden wurde.
-     */
-    private void formOhneCompiler() {
-        hauptPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        JPanel knoepfe = new JPanel(new GridLayout(1, 2, 10, 0));
-        knoepfe.add(lokalButton);
-        knoepfe.add(onlineButton);
-        hauptPanel.add(titelLabel, BorderLayout.NORTH);
-        hauptPanel.add(knoepfe, BorderLayout.CENTER);
     }
 }

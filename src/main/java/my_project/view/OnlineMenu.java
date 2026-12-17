@@ -22,7 +22,6 @@ public class OnlineMenu {
      * @param zurueck wechselt zur Startseite
      */
     public OnlineMenu(Runnable hosten, Runnable beitreten, Runnable zurueck) {
-        if (hauptPanel == null) formOhneCompiler();
         hostenButton.addActionListener(e -> hosten.run());
         beitretenButton.addActionListener(e -> beitreten.run());
         zurueckButton.addActionListener(e -> zurueck.run());
@@ -35,16 +34,5 @@ public class OnlineMenu {
      */
     public JPanel getPanel() {
         return hauptPanel;
-    }
-
-    /**
-     * Erstellt Überschrift und Schaltflächen, falls IntelliJ das Formular nicht eingebunden hat.
-     */
-    private void formOhneCompiler() {
-        hauptPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        hauptPanel.add(titelLabel);
-        hauptPanel.add(hostenButton);
-        hauptPanel.add(beitretenButton);
-        hauptPanel.add(zurueckButton);
     }
 }

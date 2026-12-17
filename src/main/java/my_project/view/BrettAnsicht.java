@@ -2,7 +2,7 @@ package my_project.view;
 
 import my_project.model.FeldKoordinaten;
 import my_project.model.Figur;
-import my_project.zug.FeldGraph;
+import my_project.view.FeldGraph;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;

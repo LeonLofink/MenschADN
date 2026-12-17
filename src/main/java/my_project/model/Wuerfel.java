@@ -1,4 +1,4 @@
-package my_project.zug;
+package my_project.model;
 
 import java.util.Random;
 

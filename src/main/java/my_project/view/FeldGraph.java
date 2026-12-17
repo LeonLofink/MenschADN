@@ -1,4 +1,4 @@
-package my_project.zug;
+package my_project.view;
 
 import KAGO_framework.model.abitur.datenstrukturen.Edge;
 import KAGO_framework.model.abitur.datenstrukturen.Graph;
