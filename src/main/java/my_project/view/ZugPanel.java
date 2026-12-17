@@ -65,21 +65,25 @@ public class ZugPanel extends JPanel {
     }
 
     private void aufbauen() {
-        // Feld 0 ist ein echtes Spielfeld. -1 bedeutet noch keine Position.
+        // -1 bedeutet, dass noch keine Position bekannt ist.
         for (int i = 0; i < positionen.length; i++) {
             positionen[i] = -1;
         }
-        if (panel1 == null) formOhneCompiler();
+        if (panel1 == null) {
+            formOhneCompiler();
+        }
         setLayout(new BorderLayout());
         add(panel1, BorderLayout.CENTER);
         wurfLabel.setIconTextGap(12);
         wuerfelButton.addActionListener(e -> anfragen("ZUG:W:" + stand));
-
-        // Die Reihenfolge im Array entspricht den Figurennummern des Servers.
-        figuren = new JButton[]{figur1Button, figur2Button, figur3Button, figur4Button};
+        figuren = new JButton[]{
+                figur1Button, figur2Button, figur3Button, figur4Button
+        };
         for (int i = 0; i < figuren.length; i++) {
-            final int nummer = i;
-            figuren[i].addActionListener(e -> anfragen("ZUG:F:" + stand + ":" + nummer));
+            final int figurNummer = i;
+            figuren[i].addActionListener(
+                    e -> anfragen("ZUG:F:" + stand + ":" + figurNummer)
+            );
         }
         sperren();
     }
