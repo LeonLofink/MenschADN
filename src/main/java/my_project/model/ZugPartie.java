@@ -45,8 +45,6 @@ public class ZugPartie {
      *
      * @param belegt vier Einträge, jeweils {@code true} für eine mitspielende Bahn
      * @param ersteBahn Bahnindex des ersten Spielers
-     * @param nachBewegung Funktion mit ziehender Bahn und aktuellem Zustand, die bei {@code true}
-     *     die Runde sperrt
      * @throws IllegalArgumentException bei falscher Anzahl von Bahnen oder ungültiger bzw. freier
      *     Startbahn
      */
@@ -119,48 +117,53 @@ public class ZugPartie {
      * @return {@code true}, wenn der Befehl einen neuen Spielstand erzeugt hat
      */
     boolean ausfuehren(int bahn, String befehl) {
-
-        if (befehl.equals("ZUG:RESET") && gesperrt) {
-            logik = new ZugLogik(belegt, ersteBahn);
-            gesperrt = false;
-            gewinner = -1;
-            letzteBahn = -1;
-            stand = neueNummer();
-            return true;
-        }
-
         if (gesperrt) {
-            return false;
-        }
-        // Nur Befehle mit der aktuellen Standnummer können etwas verändern.
-        if (befehl.equals("ZUG:W:" + stand)) {
+            // Bei gesperrter Partie ist nur ein Neustart erlaubt.
+            if (!befehl.equals("ZUG:RESET")) {
+                return false;
+            }
+            neueRundeStarten();
+
+        } else if (befehl.equals("ZUG:W:" + stand)) {
             if (!logik.wuerfeln(bahn)) {
                 return false;
             }
             letzteBahn = bahn;
+
         } else if (befehl.startsWith("ZUG:F:")) {
             int figur = figurAusBefehl(befehl);
-            if (figur == -1 || !logik.bewegen(bahn, figur)) {
+            if (figur == -1) {
                 return false;
             }
-
-            int position = logik.getFeld(bahn, figur);
-
-            if (position >= 40 + bahn * 4
-                    && position <= 43 + bahn * 4) {
-
-                if (alleFigurenImZiel(bahn)) {
-                    gesperrt = true;
-                    gewinner = bahn;
-                    siege[bahn]++;
-                }
+            if (!logik.bewegen(bahn, figur)) {
+                return false;
             }
+            gewinnPruefen(bahn);
+
         } else {
             return false;
         }
 
+        // Nur eine gültige Aktion bekommt eine neue Standnummer.
         stand = neueNummer();
         return true;
+    }
+
+    /** Setzt die Runde zurück. Die bisherigen Siege bleiben erhalten. */
+    private void neueRundeStarten() {
+        logik = new ZugLogik(belegt, ersteBahn);
+        gesperrt = false;
+        gewinner = -1;
+        letzteBahn = -1;
+    }
+
+    /** Beendet die Runde, wenn alle vier Figuren der Bahn im Ziel sind. */
+    private void gewinnPruefen(int bahn) {
+        if (alleFigurenImZiel(bahn)) {
+            gesperrt = true;
+            gewinner = bahn;
+            siege[bahn]++;
+        }
     }
 
     /**
@@ -245,14 +248,20 @@ public class ZugPartie {
      *     Siegzähler
      */
     String standFuer(int bahn) {
-        int dran = getAmZug();
-        if (gesperrt) {
-            dran = -1;
+        int amZug = -1;
+        if (!gesperrt) {
+            amZug = getAmZug();
         }
-        // ZugPanel liest die Werte in genau dieser Reihenfolge.
-        return "ZUG:S:" + stand + ":" + bahn + ":" + dran + ":" + letzteBahn
-                + ":" + logik.getLetzterWurf() + ":" + logik.getVersuch()
-                + ":" + erlaubteAktionen(bahn) + ":" + positionen() + ":" + gewinner
+
+        return "ZUG:S:" + stand
+                + ":" + bahn
+                + ":" + amZug
+                + ":" + letzteBahn
+                + ":" + logik.getLetzterWurf()
+                + ":" + logik.getVersuch()
+                + ":" + erlaubteAktionen(bahn)
+                + ":" + positionen()
+                + ":" + gewinner
                 + ":" + siegeAlsText();
     }
 
