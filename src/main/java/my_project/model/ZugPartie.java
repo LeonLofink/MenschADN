@@ -17,7 +17,6 @@ public class ZugPartie {
     private final boolean[] belegt;
     private final int ersteBahn;
     private final int[] siege = new int[4];
-    private final BiPredicate<Integer, ZugLogik> nachBewegung;
     private boolean gesperrt;
     private int letzteBahn = -1;
 
@@ -51,11 +50,10 @@ public class ZugPartie {
      * @throws IllegalArgumentException bei falscher Anzahl von Bahnen oder ungültiger bzw. freier
      *     Startbahn
      */
-    ZugPartie(boolean[] belegt, int ersteBahn, BiPredicate<Integer, ZugLogik> nachBewegung) {
+    ZugPartie(boolean[] belegt, int ersteBahn) {
         this.belegt = belegt.clone();
         this.ersteBahn = ersteBahn;
         logik = new ZugLogik(this.belegt, ersteBahn);
-        this.nachBewegung = nachBewegung;
     }
 
     /**
@@ -80,7 +78,7 @@ public class ZugPartie {
                 belegt[bahn] = true;
             }
         }
-        return new ZugPartie(belegt, 0, (bahn, zustand) -> false);
+        return new ZugPartie(belegt, 0);
     }
 
     /**
@@ -157,7 +155,6 @@ public class ZugPartie {
                     siege[bahn]++;
                 }
             }
-            gesperrt = gesperrt || nachBewegung.test(bahn, logik);
         } else {
             return false;
         }

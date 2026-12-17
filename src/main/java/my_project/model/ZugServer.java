@@ -27,8 +27,6 @@ public class ZugServer {
      */
     public ZugServer(Server server, Spieler[] nachBahn, int ersteBahn) {
 
-        BiPredicate<Integer, ZugLogik> nachBewegung =
-                (bahn, zustand) -> false;
 
         if (nachBahn.length != 4) {
             throw new IllegalArgumentException("Vier Bahnplätze nötig");
@@ -47,7 +45,7 @@ public class ZugServer {
                 belegt[bahn] = true;
             }
         }
-        partie = new ZugPartie(belegt, ersteBahn, nachBewegung);
+        partie = new ZugPartie(belegt, ersteBahn);
     }
 
     /**

@@ -65,7 +65,7 @@ public class Client1 extends Client {
         ZugPanel panel = zugPanel;
         if (panel != null && panel.empfangen(text)) return;
         Consumer<String> empfaenger = netzMeldung;
-        if (empfaenger != null && text.startsWith("NETZ:")) {
+        if (empfaenger != null && (text.startsWith("NETZ|") || text.startsWith("NETZ:"))) {
             SwingUtilities.invokeLater(() -> empfaenger.accept(text));
         }
     }
@@ -76,4 +76,5 @@ public class Client1 extends Client {
      * @param nummer interner Bahnindex von 0 bis 3
      */
     public void setPlayerNumber(int nummer) { playerNumber = nummer; }
+    public int getPlayerNumber() { return playerNumber; }
 }

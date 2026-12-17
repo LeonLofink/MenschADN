@@ -107,7 +107,6 @@ public class NetzAnsicht extends JPanel {
         int ich = panel.getEigeneBahn();
         int gewinner = panel.getGewinner();
         int[] siege = panel.getSiege();
-
         String text = "Bisherige Siege: ";
 
         for (int b = 0; b < 4; b++) {
@@ -119,9 +118,14 @@ public class NetzAnsicht extends JPanel {
                 text += " | ";
             }
 
-            text += "Spieler " + (b + 1) + ": " + siege[b];
+            if (panel.istLokal()) {
+                text += "Spieler " + panel.spielerNummer(b) + ": " + siege[b];
+            } else {
+                text += "Spieler " + (b + 1) + ": " + siege[b];
+            }
         }
 
+        siegeAnzeige.setText(text);
         siegeAnzeige.setText(text);
         neueRundeButton.setVisible(gewinner != -1);
 
