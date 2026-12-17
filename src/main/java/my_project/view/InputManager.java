@@ -9,26 +9,38 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 
 /**
- * Realisiert ein Objekt, dass alle Eingaben empfängt und dann danach passende Methoden
- * im ProgramController aufruft.
+ * Bietet die vom KAGO-Framework vorgesehenen Methoden für Maus- und Tastaturereignisse an. Beide
+ * Methoden sind derzeit leer. Die Eingaben am Spielbrett verarbeiten {@link BrettAnsicht} und
+ * {@link ZugPanel} direkt über Swing.
  */
 public class InputManager extends InteractiveGraphicalObject {
 
     private final ProgramController programController;
 
     /**
-     * Objekterzeugung
-     * @param programController Nötig als Objekt vom Controllerbereich, das informiert wird
+     * Speichert die Referenz auf die Spielsteuerung für die Ereignisverarbeitung.
+     *
+     * @param programController Steuerung der laufenden Anwendung
      */
     public InputManager(ProgramController programController){
         this.programController = programController;
     }
 
+    /**
+     * Wird beim Loslassen einer Maustaste aufgerufen und führt derzeit keine Spielaktion aus.
+     *
+     * @param e Mausereignis mit Position und Maustaste
+     */
     @Override
     public void mouseReleased(MouseEvent e) {
 
     }
 
+    /**
+     * Nimmt einen Tastendruck entgegen. Aktuell ist keiner Taste eine Aktion zugeordnet.
+     *
+     * @param e Tastencode des Frameworks
+     */
     @Override
     public void keyPressed(int e) {
     }

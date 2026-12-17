@@ -10,6 +10,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.concurrent.ExecutionException;
 
+/**
+ * Steuert den Wechsel zwischen Verbindung, Farbauswahl, Warteraum und Spielbrett. Lokal wählen
+ * alle Spieler nacheinander an einem Rechner. Im Netzwerk bestätigt der Server jede Farbe und
+ * sendet anschließend die Bahnbelegung und den Zugstand.
+ *
+ * <p>Die Oberfläche erhält in beiden Spielmodi ein {@link ZugPanel}. Nur der Weg eines Befehls
+ * unterscheidet sich. Lokal antwortet {@link ZugPartie} direkt, im Netzwerk liefert
+ * {@link Client1} die Antwort später.</p>
+ */
 public class UIController {
     private final VerbindungsFenster verbindungsseite = new VerbindungsFenster();
     private final String hostAdressen;
@@ -20,13 +29,26 @@ public class UIController {
     private Timer pruefung;
     private JLabel wartestand;
     private FarbAuswahl farbAuswahl;
+    /** Während die Bestätigung aussteht, wird keine zweite Farbanfrage gesendet. */
     private boolean farbeGesendet;
+    /** Zeigt an, ob der Server die eigene Farbe verbindlich angenommen hat. */
     private boolean farbeBestaetigt;
+    /** Merkt, ob seit dem Verbindungsaufbau eine Netzmeldung eingetroffen ist. */
     private boolean serverAntwort;
+    /** Gibt an, ob die Farbliste der vier Bahnen bereits in die Brettansicht übernommen wurde. */
     private boolean farbenEmpfangen;
 
+    /** Bereitet den Beitritt zu einem fremden Server mit dem Standardport 6666 vor. */
     public UIController() { this(null, 6666); }
 
+    /**
+     * Richtet den Verbindungsdialog ein. Beim Host führt die eigene Verbindung über
+     * {@code 127.0.0.1}. Im Warteraum sieht er die LAN-Adressen, die er den Mitspielern mitteilen
+     * kann.
+     *
+     * @param hostAdressen anzuzeigende Adressen des Hosts oder {@code null} beim Beitritt
+     * @param port Serverport für den eigenen Client des Hosts
+     */
     public UIController(String hostAdressen, int port) {
         this.hostAdressen = hostAdressen;
         this.port = port;
@@ -34,7 +56,11 @@ public class UIController {
         if (hostAdressen != null) verbindungsseite.vorbelegen("127.0.0.1", port);
     }
 
-    /** Ein gemeinsames Fenster ohne Client, Server oder Verbindungsdialog. */
+    /**
+     * Öffnet ein gemeinsames Fenster und beginnt mit der Farbe des ersten Spielers.
+     *
+     * @param anzahl Anzahl der Mitspieler am Gerät, 2 bis 4
+     */
     public static void lokalStarten(int anzahl) {
         JFrame fenster = new JFrame("Farbauswahl · Lokales Spiel");
         fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -42,6 +68,17 @@ public class UIController {
         fenster.setVisible(true);
     }
 
+    /**
+     * Fragt pro Aufruf genau eine Farbe ab. Erst die Bestätigung einer noch freien Farbe löst den
+     * Aufruf für den nächsten Spieler aus. Bei zwei Spielern werden die gegenüberliegenden Bahnen
+     * 0 und 2 belegt. Nach der letzten Auswahl entsteht die lokale Partie.
+     *
+     * @param fenster gemeinsam genutztes Fenster
+     * @param anzahl Anzahl der Spieler
+     * @param nummer Index des nächsten Spielers ab 0, bei {@code anzahl} ist die Auswahl
+     *     vollständig
+     * @param farben bisherige Auswahl nach Bahn, freie Einträge sind {@code null}
+     */
     private static void lokalFarbeWaehlen(JFrame fenster, int anzahl, int nummer, Color[] farben) {
         if (nummer == anzahl) {
             ZugPartie partie = ZugPartie.lokal(anzahl);
@@ -72,7 +109,15 @@ public class UIController {
         farbseiteAnzeigen(fenster, auswahl, "Spieler " + (nummer + 1) + " von " + anzahl, null);
     }
 
-    // Die vorhandene GUI Form bleibt unverändert. Nur der äußere Rahmen wird ergänzt.
+    /**
+     * Setzt die Farbauswahl zusammen mit einer Überschrift in das vorhandene Fenster. Im Netzwerk
+     * kann der Spieler zusätzlich die Verbindung trennen.
+     *
+     * @param fenster Fenster für die Farbauswahl
+     * @param auswahl Formular mit Eingabefeldern und Figurenvorschau
+     * @param titel Überschrift für den aktuellen Spieler
+     * @param verlassen Aktion beim Trennen der Verbindung oder {@code null} für das lokale Spiel
+     */
     private static void farbseiteAnzeigen(JFrame fenster, FarbAuswahl auswahl, String titel,
                                          Runnable verlassen) {
         JPanel seite = new JPanel(new BorderLayout(0, 8));
@@ -92,6 +137,13 @@ public class UIController {
         fenster.repaint();
     }
 
+    /**
+     * Ersetzt den bisherigen Fensterinhalt durch das Spielbrett und die Zugsteuerung. Die Größe
+     * wird auf die verfügbare Bildschirmfläche begrenzt.
+     *
+     * @param fenster bereits angelegtes Spielfenster
+     * @param spiel gemeinsame Ansicht für Brett, Zug und Punktestand
+     */
     private static void spielAnzeigen(JFrame fenster, NetzAnsicht spiel) {
         fenster.setContentPane(spiel);
         Rectangle platz = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
@@ -101,6 +153,10 @@ public class UIController {
         fenster.repaint();
     }
 
+    /**
+     * Öffnet das Verbindungsfenster einmalig und registriert das Schließen des Clients beim
+     * Programmende. Der Host startet den Verbindungsversuch automatisch.
+     */
     public void starten() {
         if (fenster != null) return;
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -114,6 +170,10 @@ public class UIController {
         if (hostAdressen != null) verbinden();
     }
 
+    /**
+     * Zeigt wieder das Formular für Serveradresse und Port und gibt die Eingabefelder für einen
+     * neuen Versuch frei.
+     */
     private void verbindungsfenster() {
         verbindet = false;
         verbindungsseite.eingabenSperren(false);
@@ -128,6 +188,11 @@ public class UIController {
         fenster.repaint();
     }
 
+    /**
+     * Prüft Adresse und Port und verhindert parallele Verbindungsversuche. Ein {@link SwingWorker}
+     * öffnet die Verbindung im Hintergrund, damit das Fenster bedienbar bleibt. Anschließend
+     * wechselt die Oberfläche in den Warteraum oder zeigt die Fehlermeldung.
+     */
     private void verbinden() {
         if (verbindet || client != null) return;
         String ip = verbindungsseite.getServerIP().trim();
@@ -148,8 +213,14 @@ public class UIController {
         verbindungsseite.eingabenSperren(true);
         fenster.setTitle("Verbinde mit " + ip + " …");
         new SwingWorker<Client1, Void>() {
+            /**
+             * Öffnet die TCP-Verbindung außerhalb des Swing-Ereignisthreads.
+             *
+             * @return den Client, dessen Verbindungsstatus anschließend geprüft wird
+             */
             protected Client1 doInBackground() { return new Client1(ip, zielPort); }
 
+            /** Wertet das Ergebnis des Verbindungsversuchs auf dem Swing-Ereignisthread aus. */
             protected void done() {
                 try {
                     client = get();
@@ -169,6 +240,16 @@ public class UIController {
         }.execute();
     }
 
+    /**
+     * Richtet nach dem Verbindungsaufbau den Warteraum und die Nachrichtenverarbeitung ein. Bei
+     * der Farbanfrage wird das Formular eingeblendet. Eine abgelehnte Farbe kann erneut gewählt
+     * werden.
+     *
+     * <p>Der Wechsel zum Brett erfolgt bei einer Aktualisierung des Zugstands, wenn auch die
+     * Farben vorliegen. Die Prüfung {@code aktiv != client} hält verspätete Antworten einer alten
+     * Verbindung aus der neuen Partie heraus. Ein Timer prüft alle 500 ms die Verbindung und
+     * wartet höchstens zehn Sekunden auf die erste Netzmeldung.</p>
+     */
     protected void spielStarten() {
         Client1 aktiv = client;
         farbAuswahl = null;
@@ -276,6 +357,12 @@ public class UIController {
         pruefung.start();
     }
 
+    /**
+     * Stoppt die Verbindungsprüfung, meldet den Nachrichtenempfänger ab und schließt den Client.
+     * Anschließend erscheint wieder das Verbindungsformular.
+     *
+     * @param grund anzuzeigender Hinweis oder {@code null} bei freiwilligem Verlassen
+     */
     private void zurueck(String grund) {
         if (pruefung != null) pruefung.stop();
         if (client != null) {

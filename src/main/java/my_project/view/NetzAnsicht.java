@@ -4,7 +4,11 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
-/** Spielbrett, ZugPanel und Positionen aller Spieler im selben Fenster. */
+/**
+ * Fasst das {@link BrettAnsicht Spielbrett}, das {@link ZugPanel}, die Positionstabelle und die
+ * Anzeige der Rundensiege in einem Fenster zusammen. Dieselbe Ansicht wird im lokalen Spiel und im
+ * Netzwerk verwendet.
+ */
 public class NetzAnsicht extends JPanel {
     private final ZugPanel panel;
     private final BrettAnsicht brett;
@@ -13,6 +17,13 @@ public class NetzAnsicht extends JPanel {
     private final JButton neueRundeButton = new JButton("Neue Runde starten");
     private final DefaultTableModel stand = new DefaultTableModel(
             new String[]{"Bahn", "Figur 1", "Figur 2", "Figur 3", "Figur 4"}, 0) {
+        /**
+         * Schützt die angezeigten Positionen vor manuellen Änderungen in der Tabelle.
+         *
+         * @param zeile Index der Tabellenzeile
+         * @param spalte Index der Tabellenspalte
+         * @return immer {@code false}, da die Positionen aus dem Spielstand stammen
+         */
         @Override public boolean isCellEditable(int zeile, int spalte) { return false; }
     };
 
@@ -23,6 +34,13 @@ public class NetzAnsicht extends JPanel {
     private JScrollPane tabellenScrollPane;
     private JTable spielerTabelle;
 
+    /**
+     * Verbindet Brett und Bedienelemente mit dem übergebenen Zugpanel. Die Tabelle zeigt die
+     * Figurenpositionen aller teilnehmenden Bahnen. Der Knopf für eine neue Runde erscheint erst
+     * nach einem Sieg.
+     *
+     * @param panel gemeinsame Quelle für Positionen, Zugrechte und Siege
+     */
     public NetzAnsicht(ZugPanel panel) {
         super(new BorderLayout());
         this.panel = panel;
@@ -65,10 +83,25 @@ public class NetzAnsicht extends JPanel {
         add(unten, BorderLayout.SOUTH);
     }
 
+    /**
+     * Übergibt die bestätigte Farbe an die Brettansicht, die das Figurenbild dieser Bahn neu
+     * einfärbt.
+     *
+     * @param bahn Bahnindex von 0 bis 3
+     * @param farbe Spielerfarbe für diese Bahn
+     */
     public void setSpielerfarbe(int bahn, Color farbe) {
         brett.setSpielerfarbe(bahn, farbe);
     }
 
+    /**
+     * Liest die Daten aus dem Zugpanel, stößt das Neuzeichnen des Bretts an und baut die Tabelle
+     * für alle belegten Bahnen neu auf. Lokal zeigt die Tabelle fortlaufende Spielernummern, im
+     * Netzwerk die Bahnnummern.
+     *
+     * <p>Sobald ein Gewinner feststeht, erscheinen sein Name und die Möglichkeit, eine neue Runde
+     * anzufordern. Ob alle Figuren im Ziel stehen, hat die Partie bereits geprüft.</p>
+     */
     public void aktualisieren() {
         brett.repaint();
         int ich = panel.getEigeneBahn();
@@ -120,7 +153,10 @@ public class NetzAnsicht extends JPanel {
         }
     }
 
-    // Nur für Builds ohne IntelliJs Form-Compiler.
+    /**
+     * Erstellt die Anordnung aus Brett, Zugbereich und Tabelle in Java, falls das
+     * IntelliJ-Formular beim Erstellen des Programms nicht eingebunden wurde.
+     */
     private void formOhneCompiler() {
         hauptPanel = new JPanel(new BorderLayout(15, 0));
         hauptPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));

@@ -7,27 +7,36 @@ import my_project.Config;
 import java.awt.*;
 
 /**
- * Repräsentiert ein Haus. Der Teil mit "extends" wird später erklärt und jetzt ignoriert - oder wurde schon erklärt.
+ * Lädt das Hintergrundbild für ein grafisches Objekt des KAGO-Frameworks. Im Swing-Spielfenster
+ * übernimmt {@link my_project.view.BrettAnsicht} die Darstellung der Felder und Figuren.
  */
 public class GameBoard extends GraphicalObject {
 
     /**
-     * Erzeugt ein neues Objekt der Klasse GameBoard
+     * Versucht, die in {@link Config#BACKGROUND_PATH} angegebene Datei als Bild des KAGO-Objekts
+     * zu laden.
      */
     public GameBoard(){
         setNewImage(Config.BACKGROUND_PATH);
 
     }
 
+    /**
+     * Setzt die aktuelle Zeichenfarbe des KAGO-Zeichenwerkzeugs auf Dunkelblau. Der Methodenrumpf
+     * zeichnet selbst kein Bild.
+     *
+     * @param drawTool vom Framework bereitgestelltes Zeichenwerkzeug
+     */
     @Override
     public void draw(DrawTool drawTool) {
         drawTool.setCurrentColor(new Color(24, 52, 84));
     }
 
     /**
-     * Wird mit jedem Frame vom Framework aufgerufen und dient zur Manipulation des Objekts im Verlauf
-     * der Zeit.
-     * @param dt die Sekunden, die seit dem letzten Aufruf von update vergangen sind
+     * Wird vom Framework für zeitabhängige Änderungen aufgerufen. Das Hintergrundobjekt bleibt
+     * unverändert.
+     *
+     * @param dt vergangene Zeit seit der letzten Aktualisierung in Sekunden
      */
     @Override
     public void update(double dt){

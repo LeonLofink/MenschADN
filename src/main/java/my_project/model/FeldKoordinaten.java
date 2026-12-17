@@ -1,8 +1,17 @@
 package my_project.model;
 
-/** Verbindet die Feldnummern des Graphen mit dem 1006 x 1000 PNG. */
+/**
+ * Ordnet jeder der 72 Feldnummern aus {@link my_project.zug.FeldGraph} den Mittelpunkt im 1006 ×
+ * 1000 Pixel großen Brettbild zu. Jeder Eintrag in {@code raster} enthält eine Spalte und eine
+ * Zeile. Erst der Zugriff auf {@code rasterX} und {@code rasterY} liefert Pixelkoordinaten.
+ *
+ * <p>Feld 0 hat das Rasterpaar {@code (0, 4)}. Sein Mittelpunkt liegt im Originalbild bei
+ * {@code (79, 414)}. Die Anpassung an die Fenstergröße übernimmt die Brettansicht.</p>
+ */
 public class FeldKoordinaten {
+    /** Breite des Originalbildes in Pixeln vor der Skalierung. */
     public static final int BREITE = 1006;
+    /** Höhe des Originalbildes in Pixeln vor der Skalierung. */
     public static final int HOEHE = 1000;
     // Rasterwerte aus den gemessenen Feldmittelpunkten des PNG.
     private final int[] rasterX = {79,164,248,333,418,503,587,672,757,841,925};
@@ -21,6 +30,21 @@ public class FeldKoordinaten {
         {9,9},{10,9},{9,10},{10,10}, {0,9},{1,9},{0,10},{1,10}
     };
 
+    /**
+     * Schlägt die Spalte des Feldes im horizontalen Raster nach.
+     *
+     * @param feld Feldnummer von 0 bis 71
+     * @return Abstand des Feldmittelpunkts vom linken Bildrand in Pixeln
+     * @throws ArrayIndexOutOfBoundsException wenn die Feldnummer außerhalb des Rasters liegt
+     */
     public int getX(int feld) { return rasterX[raster[feld][0]]; }
+
+    /**
+     * Schlägt die Zeile des Feldes im vertikalen Raster nach.
+     *
+     * @param feld Feldnummer von 0 bis 71
+     * @return Abstand des Feldmittelpunkts vom oberen Bildrand in Pixeln
+     * @throws ArrayIndexOutOfBoundsException wenn die Feldnummer außerhalb des Rasters liegt
+     */
     public int getY(int feld) { return rasterY[raster[feld][1]]; }
 }

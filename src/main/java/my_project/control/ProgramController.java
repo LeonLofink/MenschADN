@@ -14,50 +14,44 @@ import java.util.Enumeration;
 import java.util.StringJoiner;
 
 /**
- * Ein Objekt der Klasse ProgramController dient dazu das Programm zu steuern.
- * Hinweise:
- * - Der Konstruktor sollte nicht geändert werden.
- * - Sowohl die startProgram()- als auch die updateProgram(...)-Methoden müssen vorhanden sein und ihre Signatur sollte
- *   nicht geändert werden
- * - Zusätzliche Methoden sind natürlich gar kein Problem
+ * Verbindet den Start des KAGO-Frameworks mit dem Swing-Menü. Nach der Wahl des Spielmodus
+ * übernimmt der {@link UIController} die weiteren Fensterwechsel. Beim Hosten startet dieser
+ * Controller zusätzlich den Server.
  */
 public class ProgramController {
 
-    //Attribute
-
-
-    // Referenzen
-    private final ViewController viewController;  // diese Referenz soll auf ein Objekt der Klasse viewController zeigen. Über dieses Objekt wird das Fenster gesteuert.
-    private GameBoard gameboard; // deklariert eine Referenz für ein Objekt der Klasse House
+    private final ViewController viewController;
+    private GameBoard gameboard;
     private static final int PORT = 6666;
 
     /**
-     * Konstruktor
-     * Dieser legt das Objekt der Klasse ProgramController an, das den Programmfluss steuert.
-     * Damit der ProgramController auf das Fenster zugreifen kann, benötigt er eine Referenz auf das Objekt
-     * der Klasse viewController. Diese wird als Parameter übergeben.
-     * @param viewController das viewController-Objekt des Programms
+     * Speichert die vom Framework übergebene Fenstersteuerung.
+     *
+     * @param viewController von KAGO erzeugte Steuerung des Standardfensters
      */
     public ProgramController(ViewController viewController){
         this.viewController = viewController;
     }
 
-    /**
-     * Diese Methode wird genau ein mal nach Programmstart aufgerufen. Hier sollte also alles geregelt werden,
-     * was zu diesem Zeipunkt passieren muss.
-     */
+    /** Öffnet beim einmaligen Startaufruf des Frameworks das Menü zur Wahl des Spielmodus. */
     public void startProgram() {
         menue();
     }
 
     /**
-     * Diese Methode wird vom ViewController-Objekt automatisch mit jedem Frame aufgerufen (ca. 60mal pro Sekunde)
-     * @param dt Zeit seit letztem Frame in Sekunden
+     * Wird von KAGO bei jedem Bildwechsel aufgerufen. Die Zugsteuerung reagiert auf Eingaben und
+     * Nachrichten, daher bleibt dieser Aufruf im Spiel leer.
+     *
+     * @param dt Zeit seit dem vorherigen Bild in Sekunden
      */
     public void updateProgram(double dt){
 
     }
 
+    /**
+     * Verknüpft die drei Aktionen des Startmenüs mit der lokalen Farbauswahl, dem Serverstart und
+     * dem Verbindungsfenster. Schlägt das Hosten fehl, bleibt das Menü offen.
+     */
     private void menue() {
         JFrame fenster = new JFrame("Mensch ärgere dich nicht");
         fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -79,6 +73,14 @@ public class ProgramController {
         fenster.setVisible(true);
     }
 
+    /**
+     * Startet den Server und öffnet auf demselben Rechner den Client für den Host. Bei einem
+     * Fehler erscheint ein Hinweis im Menü.
+     *
+     * @param anzahl Anzahl aller Spieler einschließlich Host
+     * @param port TCP-Port des Servers
+     * @return {@code true}, sobald der Server läuft und der Start des Clients angestoßen wurde
+     */
     private boolean hosten(int anzahl, int port) {
         if (serverStarten(anzahl, port) == null) {
             JOptionPane.showMessageDialog(null, "Serverstart fehlgeschlagen. Prüfe, ob Port "
@@ -89,6 +91,15 @@ public class ProgramController {
         return true;
     }
 
+    /**
+     * Öffnet den Server erst nach Prüfung der Eingaben. Bei Erfolg sorgt eine beim Beenden der JVM
+     * ausgeführte Aktion dafür, dass der Server geschlossen wird.
+     *
+     * @param anzahl Spielerzahl von 2 bis 4
+     * @param port TCP-Port von 1 bis 65535
+     * @return den geöffneten Server oder {@code null}, wenn die Eingaben ungültig sind oder sich
+     *     der Port nicht öffnen lässt
+     */
     private Server1 serverStarten(int anzahl, int port) {
         if (anzahl < 2 || anzahl > 4 || port < 1 || port > 65535) {
             System.err.println("Bitte 2 bis 4 Spieler und einen gültigen Port eingeben.");
@@ -106,8 +117,12 @@ public class ProgramController {
     }
 
     /**
+     * Sucht auf aktiven Netzwerkkarten nach IPv4-Adressen für die Mitspieler. Loopback- und
+     * Link-Local-Adressen werden ausgelassen. Bei mehreren Netzwerkkarten können mehrere Adressen
+     * erscheinen.
      *
-     * @return lokale IP-Adresse
+     * @return eine durch Kommas getrennte Liste oder einen Hinweis auf {@code ipconfig}, falls die
+     *     Suche keine Adresse liefert
      */
     private String lokaleAdressen() {
         StringJoiner liste = new StringJoiner(", ");

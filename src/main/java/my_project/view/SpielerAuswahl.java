@@ -5,6 +5,10 @@ import java.awt.GridLayout;
 import java.util.function.IntConsumer;
 import javax.swing.*;
 
+/**
+ * Fragt die Anzahl der Spieler für eine lokale Partie oder eine vom eigenen Rechner aus gehostete
+ * Runde ab. Beim Hosten zählt der Gastgeber als Spieler mit.
+ */
 public class SpielerAuswahl {
     private JPanel hauptPanel;
     private JLabel titelLabel;
@@ -13,6 +17,14 @@ public class SpielerAuswahl {
     private JButton vierSpielerButton;
     private JButton zurueckButton;
 
+    /**
+     * Passt die Frage an den Spielmodus an und übergibt die gewählte Anzahl an die Startaktion.
+     * Ein Klick auf eine Zahl ruft die Aktion mit 2, 3 oder 4 auf.
+     *
+     * @param imNetz {@code true} beim Hosten, {@code false} bei einer lokalen Partie
+     * @param starten Aktion, die die gewählte Gesamtspielerzahl entgegennimmt
+     * @param zurueck Aktion zum Wechsel auf die vorherige Menüseite
+     */
     public SpielerAuswahl(boolean imNetz, IntConsumer starten, Runnable zurueck) {
         if (hauptPanel == null) formOhneCompiler();
         if (imNetz) {
@@ -26,19 +38,21 @@ public class SpielerAuswahl {
         zurueckButton.addActionListener(e -> zurueck.run());
     }
 
+    /**
+     * Stellt das Formular für die Einbindung ins Startmenü bereit.
+     *
+     * @return Panel mit der Auswahl für zwei bis vier Spieler
+     */
     public JPanel getPanel() {
         return hauptPanel;
     }
 
-    // Nur für Builds ohne IntelliJs Form-Compiler.
+    /**
+     * Ordnet die drei Auswahlknöpfe und die Zurück-Schaltfläche an, wenn das IntelliJ-Formular
+     * fehlt.
+     */
     private void formOhneCompiler() {
-        hauptPanel = new JPanel(new BorderLayout(0, 10));
         hauptPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        titelLabel = new JLabel("", SwingConstants.CENTER);
-        zweiSpielerButton = new JButton("2 Spieler");
-        dreiSpielerButton = new JButton("3 Spieler");
-        vierSpielerButton = new JButton("4 Spieler");
-        zurueckButton = new JButton("Zurück");
         JPanel auswahl = new JPanel(new GridLayout(1, 3, 10, 0));
         auswahl.add(zweiSpielerButton);
         auswahl.add(dreiSpielerButton);

@@ -7,10 +7,20 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
 
-/** Grafische Vorlage einer Figur. Die Zuglogik bleibt unverändert. */
+/**
+ * Erzeugt aus einer transparenten PNG-Vorlage die farbigen Figuren für das Brett und die
+ * Farbvorschau. Eine Vorlage kann für mehrere Spieler wiederverwendet werden. Die Positionen
+ * verwaltet {@link my_project.zug.ZugLogik}.
+ */
 public class Figur {
     private final BufferedImage vorlage;
 
+    /**
+     * Lädt die Kontur aus der Ressource {@code /graphic/figure.png} für alle späteren
+     * Farbvorschauen.
+     *
+     * @throws IllegalStateException wenn die Ressource fehlt oder sich nicht als Bild lesen lässt
+     */
     public Figur() {
         URL datei = Figur.class.getResource("/graphic/figure.png");
         if (datei == null) {
@@ -24,7 +34,18 @@ public class Figur {
         }
     }
 
-    /** Füllt die Innenfläche der vorhandenen Kontur, nicht den Außenbereich. */
+    /**
+     * Füllt die Figur zeilenweise mit der Spielerfarbe. Der Alphawert eines Pixels gibt seine
+     * Deckkraft von 0 bis 255 an. In jeder Zeile reicht die Füllung vom ersten bis zum letzten
+     * Pixel mit einem Alphawert von mindestens 128. Zeilen ohne solche Pixel bleiben ungefüllt.
+     *
+     * <p>Das Verfahren setzt pro Zeile eine zusammenhängende Figur voraus. Zuletzt wird die
+     * Vorlage über die Füllung gezeichnet, damit der schwarze Rand und seine geglätteten Kanten
+     * erhalten bleiben.</p>
+     *
+     * @param farbe Füllfarbe der Spielfigur
+     * @return ein neues Bild mit farbiger Innenfläche und transparentem Außenbereich
+     */
     public BufferedImage einfaerben(Color farbe) {
         int breite = vorlage.getWidth();
         int hoehe = vorlage.getHeight();
