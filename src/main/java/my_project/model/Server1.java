@@ -43,35 +43,35 @@ public class Server1 extends Server {
         if (anzahl > 0) {
             int platz = finde(ip, port);
             if (platz == -1) {
-                if (!text.equals("ZUG|STATUS")) return;
+                if (!text.equals("ZUG:STATUS")) return;
                 if (zugServer != null || availablePlayers >= anzahl) {
-                    send(ip, port, "NETZ|VOLL");
+                    send(ip, port, "NETZ:VOLL");
                     closeConnection(ip, port);
                     return;
                 }
                 player[availablePlayers++] = new Spieler(ip, port);
-                send(ip, port, "NETZ|FARBE?");
+                send(ip, port, "NETZ:FARBE?");
                 wartestand();
                 return;
             }
-            if (text.startsWith("NETZ|FARBE|")) {
-                farbeWaehlen(platz, text.substring("NETZ|FARBE|".length()));
+            if (text.startsWith("NETZ:FARBE:")) {
+                farbeWaehlen(platz, text.substring("NETZ:FARBE:".length()));
                 return;
             }
             if (zugServer == null) {
-                if (text.equals("ZUG|STATUS") && player[platz].getFarbeHex() == null) {
-                    send(ip, port, "NETZ|FARBE?");
+                if (text.equals("ZUG:STATUS") && player[platz].getFarbeHex() == null) {
+                    send(ip, port, "NETZ:FARBE?");
                 }
                 wartestand();
                 return;
             }
-            if (text.equals("ZUG|STATUS")) farbenSenden(ip, port, bahnen());
+            if (text.equals("ZUG:STATUS")) farbenSenden(ip, port, bahnen());
         }
         if (zugServer != null && zugServer.empfangen(ip, port, text)) {
             currentPlayer = zugServer.getAmZug();
             return;
         }
-        if (anzahl > 0 && text.startsWith("ZUG|")) wartestand();
+        if (anzahl > 0 && text.startsWith("ZUG:")) wartestand();
     }
 
     private void farbeWaehlen(int platz, String hex) {
@@ -79,23 +79,23 @@ public class Server1 extends Server {
         String ip = person.getIP();
         int port = person.port;
         if (!hex.matches("#[0-9a-fA-F]{6}")) {
-            send(ip, port, "NETZ|FARBFEHLER|Ungültiger HEX-Code.");
+            send(ip, port, "NETZ:FARBFEHLER:Ungültiger HEX-Code.");
             return;
         }
         hex = hex.toUpperCase(java.util.Locale.ROOT);
         if (person.getFarbeHex() != null) {
             // Eine Bestätigung ist endgültig; wiederholte Anfragen sind unschädlich.
-            send(ip, port, "NETZ|FARBE_OK|" + person.getFarbeHex());
+            send(ip, port, "NETZ:FARBE_OK:" + person.getFarbeHex());
             return;
         }
         for (int i = 0; i < availablePlayers; i++) {
             if (hex.equals(player[i].getFarbeHex())) {
-                send(ip, port, "NETZ|FARBFEHLER|Diese Farbe ist bereits vergeben.");
+                send(ip, port, "NETZ:FARBFEHLER:Diese Farbe ist bereits vergeben.");
                 return;
             }
         }
         person.setFarbeHex(hex);
-        send(ip, port, "NETZ|FARBE_OK|" + hex);
+        send(ip, port, "NETZ:FARBE_OK:" + hex);
         wartestand();
         if (availablePlayers == anzahl && farbBereiteSpieler() == anzahl) {
             Spieler[] bahnen = bahnen();

@@ -23,7 +23,7 @@ public class Client1 extends Client {
         if (zugPanel == null) {
             zugPanel = new ZugPanel(this::send);
             // Server1 erwartet diese Anmeldung vor der Farbauswahl.
-            send("ZUG|STATUS");
+            send("ZUG:STATUS");
         }
         return zugPanel;
     }
@@ -33,11 +33,10 @@ public class Client1 extends Client {
         ZugPanel panel = zugPanel;
         if (panel != null && panel.empfangen(text)) return;
         Consumer<String> empfaenger = netzMeldung;
-        if (empfaenger != null && (text.startsWith("NETZ|") || text.startsWith("NETZ:"))) {
+        if (empfaenger != null && text.startsWith("NETZ:")) {
             SwingUtilities.invokeLater(() -> empfaenger.accept(text));
         }
     }
 
     public void setPlayerNumber(int nummer) { playerNumber = nummer; }
-    public int getPlayerNumber() { return playerNumber; }
 }

@@ -201,26 +201,26 @@ public class UIController {
         aktiv.beiNetzmeldung(text -> {
             if (aktiv != client) return;
             serverAntwort = true;
-            if (text.equals("NETZ|VOLL")) {
+            if (text.equals("NETZ:VOLL")) {
                 zurueck("Alle Plätze sind belegt. Die Runde läuft bereits.");
             } else if (text.equals("NETZ:ABBRUCH")) {
                 zurueck("Ein Spieler hat die Verbindung getrennt. Bitte alle neu verbinden.");
-            } else if (text.equals("NETZ|FARBE?")) {
+            } else if (text.equals("NETZ:FARBE?")) {
                 if (farbAuswahl != null || farbeBestaetigt) return;
                 farbAuswahl = new FarbAuswahl();
                 farbAuswahl.setBestaetigungsAktion(farbe -> {
                     if (aktiv != client || farbeGesendet || farbeBestaetigt) return;
                     farbeGesendet = true;
                     farbAuswahl.zeigeFehler("Warte auf Bestätigung des Servers …");
-                    aktiv.send("NETZ|FARBE|" + farbAuswahl.getHexFarbe());
+                    aktiv.send("NETZ:FARBE:" + farbAuswahl.getHexFarbe());
                 });
                 farbseiteAnzeigen(fenster, farbAuswahl, "Wähle deine Spielerfarbe", () -> zurueck(null));
-            } else if (text.startsWith("NETZ|FARBFEHLER|")) {
+            } else if (text.startsWith("NETZ:FARBFEHLER:")) {
                 farbeGesendet = false;
                 if (farbAuswahl != null && !farbeBestaetigt) {
-                    farbAuswahl.zeigeFehler(text.substring("NETZ|FARBFEHLER|".length()));
+                    farbAuswahl.zeigeFehler(text.substring("NETZ:FARBFEHLER:".length()));
                 }
-            } else if (text.startsWith("NETZ|FARBE_OK|")) {
+            } else if (text.startsWith("NETZ:FARBE_OK:")) {
                 if (farbeBestaetigt) return;
                 farbeBestaetigt = true;
                 fenster.setTitle(hostAdressen == null ? "Warteraum" : "Warteraum · Host");
@@ -230,12 +230,12 @@ public class UIController {
                 fenster.setLocationRelativeTo(null);
                 fenster.revalidate();
                 fenster.repaint();
-            } else if (text.startsWith("NETZ|WARTEN|")) {
-                String[] werte = text.split("[|]");
+            } else if (text.startsWith("NETZ:WARTEN:")) {
+                String[] werte = text.split("[:]");
                 if (werte.length == 5) wartestand.setText("Verbunden: " + werte[2] + "/"
                         + werte[3] + " · Farben gewählt: " + werte[4] + "/" + werte[3]);
-            } else if (text.startsWith("NETZ|FARBEN|")) {
-                String[] werte = text.split("[|]", -1);
+            } else if (text.startsWith("NETZ:FARBEN:")) {
+                String[] werte = text.split("[:]", -1);
                 if (werte.length != 6 || ansicht[0] == null) return;
                 Color[] farben = new Color[4];
                 for (int b = 0; b < 4; b++) {
@@ -286,6 +286,4 @@ public class UIController {
         verbindungsfenster();
         if (grund != null) JOptionPane.showMessageDialog(fenster, grund);
     }
-
-    public Client1 getClient() { return client; }
 }

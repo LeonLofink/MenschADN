@@ -118,7 +118,7 @@ public class ZugPartie {
         return true;
     }
 
-    // Beispiel ZUG|F|12|2 wählt Figur 3 beim Stand 12.
+    // Beispiel ZUG:F:12:2 wählt Figur 3 beim Stand 12.
     private int figurAusBefehl(String befehl) {
         for (int figur = 0; figur < 4; figur++) {
             if (befehl.equals("ZUG:F:" + stand + ":" + figur)) {

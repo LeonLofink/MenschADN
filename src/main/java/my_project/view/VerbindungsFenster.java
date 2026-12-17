@@ -58,14 +58,6 @@ public class VerbindungsFenster {
         verbindenButton.setEnabled(!sperren);
     }
 
-    public void zeigeFehler(String nachricht) {
-        System.err.println(nachricht);
-    }
-
-    public void zeigeHinweis(String nachricht) {
-        System.out.println(nachricht);
-    }
-
     public void zeigeVerbunden() {
         System.out.println("Verbindung hergestellt.");
     }
