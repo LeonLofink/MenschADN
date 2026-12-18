@@ -172,12 +172,25 @@ public class FarbAuswahl {
         if (b < 2 || h < 2) return;
         Graphics2D grafik = (Graphics2D) g.create();
         Color rein = Color.getHSBColor(farbton, 1, 1);
-        grafik.setPaint(new GradientPaint(0, 0, Color.WHITE, b-1, 0, rein));
+        grafik.setPaint(
+                new GradientPaint(
+                        0, 0, Color.WHITE,
+                        b-1, 0, rein
+                )
+        );
         grafik.fillRect(0, 0, b, h);
-        grafik.setPaint(new GradientPaint(0, 0, new Color(0, 0, 0, 0), 0, h-1, Color.BLACK));
+
+        grafik.setPaint(
+                new GradientPaint(
+                        0, 0, new Color(0, 0, 0, 0),
+                        0, h-1, Color.BLACK
+                )
+        );
         grafik.fillRect(0, 0, b, h);
+
         int x = Math.round(saettigung * (b-1));
         int y = Math.round((1-helligkeit) * (h-1));
+
         grafik.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         grafik.setColor(Color.BLACK);
         grafik.setStroke(new BasicStroke(3));
@@ -248,14 +261,18 @@ public class FarbAuswahl {
              * @param e Position relativ zur jeweiligen Zeichenfläche
              */
             private void mausFarbe(MouseEvent e) {
-                float x = begrenzen(e.getX() / (float)Math.max(1, flaeche.getWidth()-1));
-                float y = begrenzen(e.getY() / (float)Math.max(1, flaeche.getHeight()-1));
+                float x = begrenzen(
+                        e.getX() / (float)Math.max(1, flaeche.getWidth()-1));
+                float y = begrenzen(
+                        e.getY() / (float)Math.max(1, flaeche.getHeight()-1));
+
                 if (istSpektrum) {
                     saettigung = x;
                     helligkeit = 1-y;
                 } else {
                     farbton = x;
                 }
+
                 farbe = Color.getHSBColor(farbton, saettigung, helligkeit);
                 gueltigeEingabe = true;
                 anzeigen(true, true);
@@ -335,11 +352,13 @@ public class FarbAuswahl {
     private void hexLesen() {
         String text = hexFeld.getText().trim();
         if (text.startsWith("#")) text = text.substring(1);
+
         if (!text.matches("[0-9a-fA-F]{6}")) {
             eingabeFehler("HEX: 6 Zeichen nötig.");
             return;
         }
-        farbeSetzen(new Color(Integer.parseInt(text, 16)), true, false);
+        farbeSetzen(new Color(Integer.parseInt(text, 16)),
+                true, false);
     }
 
     /**
@@ -465,7 +484,11 @@ public class FarbAuswahl {
      * @return sieben Zeichen im Format {@code #RRGGBB}
      */
     public String getHexFarbe() {
-        return String.format("#%02X%02X%02X", farbe.getRed(), farbe.getGreen(), farbe.getBlue());
+        return String.format(
+                "#%02X%02X%02X",
+                farbe.getRed(),
+                farbe.getGreen(),
+                farbe.getBlue());
     }
 
     /**
